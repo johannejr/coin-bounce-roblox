@@ -12,6 +12,13 @@ local Config = {
     Payout = {
         Cooldown = 0.5,
     },
+
+    Arena = {
+        Radius = 18,
+        WallHeight = 24,
+        WallThickness = 1,
+        FrontTransparency = 0.7,
+    },
 }
 
 return Config
