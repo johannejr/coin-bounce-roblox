@@ -3,10 +3,10 @@
 ## Core loop
 
 1. Coins bounce around inside an enclosed arena.
-2. A coin reaching a payout zone awards money to its owner.
-3. The player spends money to add coins or buy pads.
+2. A coin bouncing on a payout pad awards money to the player.
+3. The player spends money to add coins, buy pads, or merge coins.
 4. Upgrades make the arena more productive.
-5. The player works toward the next money goal.
+5. The player works toward a money goal to acquire rebirths and it loops back.
 
 ## First playable milestone
 
@@ -34,9 +34,9 @@ Server sets up the arena
 Coins bounce around
     |
     v
-Coin reaches payout zone?
+Coin bounces on payout pad?
     |
-    +---- No ----> Keep bouncing
+    +——— No ———> Keep bouncing
     |
    Yes
     |
