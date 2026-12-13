@@ -22,10 +22,11 @@ local function createCoin()
     coin.Color = Color3.fromRGB(255, 200, 40)
 
     coin:SetAttribute("Value", Config.Coin.StartingValue)
+    coin:SetAttribute("Level", 1)
 
     coin.Parent = coinsFolder
     return coin
 end
 
 local firstCoin = createCoin()
-print("Spawned a coin worth $" .. firstCoin:GetAttribute("Value"))
+print("Spawned a Level 1 coin worth $" .. firstCoin:GetAttribute("Value"))
