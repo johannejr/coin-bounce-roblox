@@ -3,6 +3,7 @@
 
 local coinsFolder = workspace:WaitForChild("Coins")
 
+-- Prevents one coin from being used in two merges at once.
 local merging = {}
 
 local function calculateNewValue(valueA, valueB)
@@ -27,6 +28,7 @@ local function tryMerge(coinA, coinB)
         return
     end
 
+    -- Ignore coins that are already being merged.
     if merging[coinA] or merging[coinB] then
         return
     end
@@ -46,13 +48,18 @@ local function tryMerge(coinA, coinB)
     if typeof(levelA) ~= "number"
         or typeof(ownerA) ~= "number"
         or typeof(valueA) ~= "number"
-        or typeof(valueB) ~= "number" then
+        or typeof(valueB) ~= "number"
+        or levelA < 1
+        or valueA < 0
+        or valueB < 0 then
         return
     end
 
-    -- Lock both coins before creating the replacement.
+    -- Lock both coins and stop further touch events from them.
     merging[coinA] = true
     merging[coinB] = true
+    coinA.CanTouch = false
+    coinB.CanTouch = false
 
     local newCoin = coinA:Clone()
     newCoin.Name = "Coin"
@@ -61,6 +68,8 @@ local function tryMerge(coinA, coinB)
     newCoin:SetAttribute("Value", calculateNewValue(valueA, valueB))
     newCoin:SetAttribute("OwnerUserId", ownerA)
 
+    -- Cloning copied CanTouch = false, so re-enable it on the new coin.
+    newCoin.CanTouch = true
     newCoin.Parent = coinsFolder
 
     coinA:Destroy()
