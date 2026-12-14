@@ -9,8 +9,8 @@ local merging = {}
 local function calculateNewValue(valueA, valueB)
     local combinedValue = valueA + valueB
 
-    -- The bonus gradually approaches 0% as combined value grows.
-    local multiplier = 1 + (0.3 / (1 + combinedValue / 100))
+    -- The bonus gradually approaches 2% as combined value grows.
+    local multiplier = 1.02 + (0.28 / (1 + combinedValue / 100))
 
     return math.floor(combinedValue * multiplier)
 end
