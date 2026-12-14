@@ -1,6 +1,7 @@
 -- CoinFactory.lua
 -- Creates coins in one consistent way for the spawner and shop.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
@@ -24,7 +25,20 @@ function CoinFactory.Create(ownerUserId, position)
     coin.CanCollide = true
 
     CoinColors.Apply(coin, 1)
-    coin:SetAttribute("Value", Config.Coin.StartingValue)
+
+    local startingValue = Config.Coin.StartingValue
+    if ownerUserId then
+        local owner = Players:GetPlayerByUserId(ownerUserId)
+        local rebirthCount = owner and owner:FindFirstChild("leaderstats")
+            and owner.leaderstats:FindFirstChild("Rebirths")
+        if rebirthCount then
+            startingValue = math.floor(
+                startingValue * Config.GetRebirthBoost(rebirthCount.Value)
+            )
+        end
+    end
+
+    coin:SetAttribute("Value", startingValue)
     coin:SetAttribute("Level", 1)
 
     if ownerUserId then
