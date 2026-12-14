@@ -1,7 +1,9 @@
 -- PayoutSystem.server.lua
--- Awards each coin's payout to the player who owns that coin.
+-- Awards each coin's payout to its owner and shows a floating money popup.
 
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local Workspace = game:GetService("Workspace")
 
 local coinsFolder = Workspace:WaitForChild("Coins")
@@ -12,6 +14,45 @@ payoutFolder.Parent = Workspace
 
 local PAYOUT_COOLDOWN = 0.5
 local lastPayout = {}
+
+local function showMoneyPopup(coin, value)
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "MoneyPopup"
+    billboard.Adornee = coin
+    billboard.Size = UDim2.fromOffset(120, 45)
+    billboard.StudsOffset = Vector3.new(0, 2, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = coin
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = "+$" .. tostring(value)
+    label.TextColor3 = Color3.fromRGB(100, 255, 120)
+    label.TextStrokeTransparency = 0.25
+    label.Font = Enum.Font.GothamBold
+    label.TextScaled = true
+    label.Parent = billboard
+
+    local floatTween = TweenService:Create(
+        billboard,
+        TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {StudsOffset = Vector3.new(0, 4, 0)}
+    )
+
+    local fadeTween = TweenService:Create(
+        label,
+        TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {
+            TextTransparency = 1,
+            TextStrokeTransparency = 1,
+        }
+    )
+
+    floatTween:Play()
+    fadeTween:Play()
+    Debris:AddItem(billboard, 0.7)
+end
 
 local function setupPlayer(player)
     -- Create leaderboard stats if they do not already exist.
@@ -83,6 +124,7 @@ local function awardPayout(hit)
     local money = leaderstats and leaderstats:FindFirstChild("Money")
     if money then
         money.Value += value
+        showMoneyPopup(hit, value)
         print(player.Name .. " earned $" .. value .. " | Total: $" .. money.Value)
     end
 end
