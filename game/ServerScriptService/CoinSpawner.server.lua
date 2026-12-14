@@ -13,8 +13,7 @@ coinsFolder.Parent = workspace
 local function createCoin()
     local coin = Instance.new("Part")
     coin.Name = "Coin"
-    coin.Shape = Enum.PartType.Ball
-    coin.Size = Vector3.new(2, 2, 2)
+    coin.Shape = Enum.PartType.Cylinder
     coin.Position = Vector3.new(0, 8, 0)
 
     coin.Anchored = false
