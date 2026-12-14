@@ -1,31 +1,8 @@
 -- CoinSpawner.server.lua
--- Creates one simple physics-based coin when the server starts.
+-- Creates the starter coin when the server starts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Config = require(ReplicatedStorage:WaitForChild("Config"))
-local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
+local CoinFactory = require(ReplicatedStorage:WaitForChild("CoinFactory"))
 
--- Keep spawned coins together in one folder in Workspace.
-local coinsFolder = Instance.new("Folder")
-coinsFolder.Name = "Coins"
-coinsFolder.Parent = workspace
-
-local function createCoin()
-    local coin = Instance.new("Part")
-    coin.Name = "Coin"
-    coin.Shape = Enum.PartType.Cylinder
-    coin.Position = Vector3.new(0, 8, 0)
-
-    coin.Anchored = false
-    coin.CanCollide = true
-    CoinColors.Apply(coin, 1)
-
-    coin:SetAttribute("Value", Config.Coin.StartingValue)
-    coin:SetAttribute("Level", 1)
-
-    coin.Parent = coinsFolder
-    return coin
-end
-
-local firstCoin = createCoin()
+local firstCoin = CoinFactory.Create(nil, Vector3.new(0, 8, 0))
 print("Spawned a Level 1 coin worth $" .. firstCoin:GetAttribute("Value"))
