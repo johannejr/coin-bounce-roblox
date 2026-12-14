@@ -1,5 +1,5 @@
 -- CoinColors.lua
--- Shared level-to-colour mapping for Coin Bounce coins.
+-- Shared level-to-appearance mapping for Coin Bounce coins.
 
 local CoinColors = {}
 
@@ -11,16 +11,32 @@ local colorsByLevel = {
     Color3.fromRGB(80, 230, 255), -- Level 5: Diamond
 }
 
-function CoinColors.GetColor(level)
-    local safeLevel = math.max(1, math.floor(level))
-    local colorIndex = math.min(safeLevel, #colorsByLevel)
+-- Diameter in studs. The increases are intentionally modest.
+local sizesByLevel = {
+    2.00, -- Level 1
+    2.15, -- Level 2
+    2.30, -- Level 3
+    2.45, -- Level 4
+    2.60, -- Level 5
+}
 
-    -- Levels above 5 keep the Diamond colour until we add more tiers.
-    return colorsByLevel[colorIndex]
+local function getLevelIndex(level)
+    local safeLevel = math.max(1, math.floor(level))
+    return math.min(safeLevel, #colorsByLevel)
+end
+
+function CoinColors.GetColor(level)
+    return colorsByLevel[getLevelIndex(level)]
+end
+
+function CoinColors.GetSize(level)
+    local size = sizesByLevel[getLevelIndex(level)]
+    return Vector3.new(size, size, size)
 end
 
 function CoinColors.Apply(coin, level)
     coin.Color = CoinColors.GetColor(level)
+    coin.Size = CoinColors.GetSize(level)
     coin.Material = Enum.Material.Metal
 end
 
