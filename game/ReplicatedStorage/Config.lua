@@ -19,6 +19,13 @@ local Config = {
         WallThickness = 1,
         FrontTransparency = 0.7,
     },
+
+    Rebirth = {
+        BonusBase = 100,
+        BonusDivisor = 100,
+        BonusExponent = 0.7,
+        AutoDispensingUnlock = 5,
+    },
 }
 
 -- Returns the Money required for a given rebirth number.
@@ -32,21 +39,14 @@ function Config.GetRebirthRequirement(rebirthNumber)
     local requirement
 
     if r <= 5 then
-        -- Phase 1: almost-linear growth (rebirths 1–5).
         requirement = 25000 + 5000 * (r - 1)
-
     elseif r <= 15 then
-        -- Phase 2: slight acceleration (rebirths 6–15).
         local n = r - 5
         requirement = 45000 + 5000 * n + 250 * n * n
-
     elseif r <= 30 then
-        -- Phase 3: slowly approaches a $360,000 plateau.
         local n = r - 15
         requirement = 120000 + (240000 * n) / (n + 24)
-
     else
-        -- Phase 4: gentle acceleration, smoothly continuing Phase 3.
         local phaseThreeEnd = 120000 + (240000 * 15) / (15 + 24)
         local phaseThreeSlope = (240000 * 24) / ((15 + 24) * (15 + 24))
         local m = r - 30
@@ -56,8 +56,22 @@ function Config.GetRebirthRequirement(rebirthNumber)
             + 100 * m * m
     end
 
-    -- Money requirements are whole numbers, rounded down.
     return math.floor(requirement)
+end
+
+-- The bonus is a one-time Money award calculated from pre-rebirth Money.
+function Config.GetRebirthBonus(moneyBeforeRebirth)
+    local safeMoney = math.max(0, moneyBeforeRebirth)
+    return math.floor(
+        Config.Rebirth.BonusBase
+            * (safeMoney / Config.Rebirth.BonusDivisor) ^ Config.Rebirth.BonusExponent
+    )
+end
+
+-- The permanent boost approaches 10x as rebirth count increases.
+function Config.GetRebirthBoost(rebirthCount)
+    local safeCount = math.max(0, math.floor(rebirthCount))
+    return 1 + (9 * safeCount) / (safeCount + 20)
 end
 
 return Config
