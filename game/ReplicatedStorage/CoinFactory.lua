@@ -4,7 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
-local coinsFolder = workspace:WaitForChild("Coins")
+
+-- Create the shared folder if it does not exist yet.
+local coinsFolder = workspace:FindFirstChild("Coins")
+if not coinsFolder then
+    coinsFolder = Instance.new("Folder")
+    coinsFolder.Name = "Coins"
+    coinsFolder.Parent = workspace
+end
 
 local CoinFactory = {}
 
