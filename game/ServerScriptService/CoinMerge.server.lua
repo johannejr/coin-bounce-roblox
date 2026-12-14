@@ -1,6 +1,8 @@
 -- CoinMerge.server.lua
 -- Merges two touching coins when they have the same owner and level.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
 local coinsFolder = workspace:WaitForChild("Coins")
 
 -- Prevents one coin from being used in two merges at once.
@@ -61,12 +63,14 @@ local function tryMerge(coinA, coinB)
     coinA.CanTouch = false
     coinB.CanTouch = false
 
+    local newLevel = levelA + 1
     local newCoin = coinA:Clone()
     newCoin.Name = "Coin"
     newCoin.Position = (coinA.Position + coinB.Position) / 2
-    newCoin:SetAttribute("Level", levelA + 1)
+    newCoin:SetAttribute("Level", newLevel)
     newCoin:SetAttribute("Value", calculateNewValue(valueA, valueB))
     newCoin:SetAttribute("OwnerUserId", ownerA)
+    CoinColors.Apply(newCoin, newLevel)
 
     -- Cloning copied CanTouch = false, so re-enable it on the new coin.
     newCoin.CanTouch = true
