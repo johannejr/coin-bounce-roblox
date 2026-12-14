@@ -50,6 +50,24 @@ pad.Material = Enum.Material.Neon
 pad.Color = Color3.fromRGB(70, 220, 120)
 pad.Parent = workspace
 
+local padSign = Instance.new("BillboardGui")
+padSign.Name = "PurchasePadSign"
+padSign.Size = UDim2.fromOffset(180, 50)
+padSign.StudsOffset = Vector3.new(0, 3, 0)
+padSign.AlwaysOnTop = true
+padSign.Adornee = pad
+padSign.Parent = pad
+
+local padLabel = Instance.new("TextLabel")
+padLabel.Size = UDim2.fromScale(1, 1)
+padLabel.BackgroundTransparency = 1
+padLabel.Text = "BUY COIN - $" .. Config.Coin.SpawnCost
+padLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+padLabel.TextStrokeTransparency = 0.2
+padLabel.TextScaled = true
+padLabel.Font = Enum.Font.GothamBold
+padLabel.Parent = padSign
+
 local padCooldowns = {}
 
 pad.Touched:Connect(function(hit)
