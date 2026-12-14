@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
 
 -- Keep spawned coins together in one folder in Workspace.
 local coinsFolder = Instance.new("Folder")
@@ -18,8 +19,7 @@ local function createCoin()
 
     coin.Anchored = false
     coin.CanCollide = true
-    coin.Material = Enum.Material.Metal
-    coin.Color = Color3.fromRGB(255, 200, 40)
+    CoinColors.Apply(coin, 1)
 
     coin:SetAttribute("Value", Config.Coin.StartingValue)
     coin:SetAttribute("Level", 1)
