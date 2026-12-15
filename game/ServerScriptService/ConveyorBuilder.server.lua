@@ -1,6 +1,6 @@
 -- ConveyorBuilder.server.lua
 -- Builds the first left-to-right conveyor prototype inside the arena.
--- The dispenser and end chute will be added in later steps.
+-- ConveyorMotion.server.lua moves coins across the anchored belt.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -32,7 +32,6 @@ local railHeight = settings.RailHeight
 local railThickness = settings.RailThickness
 local beltY = settings.Height
 
--- The belt is centred in the lower part of the arena and moves left to right.
 local belt = createPart(
     "Belt",
     Vector3.new(length, settings.Thickness, width),
@@ -42,7 +41,6 @@ local belt = createPart(
 
 -- High friction helps coins stay flat instead of sliding or spinning away.
 belt.CustomPhysicalProperties = PhysicalProperties.new(1, 1, 0, 1, 1)
-belt.AssemblyLinearVelocity = Vector3.new(settings.StartingSpeed, 0, 0)
 belt:SetAttribute("Speed", settings.StartingSpeed)
 
 -- Low guide rails keep coins on the belt while allowing them to bunch up.
