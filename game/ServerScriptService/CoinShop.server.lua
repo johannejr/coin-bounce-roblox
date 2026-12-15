@@ -7,6 +7,10 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinFactory = require(ReplicatedStorage:WaitForChild("CoinFactory"))
 
 local coinsFolder = workspace:WaitForChild("Coins")
+local spawnPoint = workspace:WaitForChild("Arena")
+    :WaitForChild("Conveyor")
+    :WaitForChild("Dispenser")
+    :WaitForChild("CoinSpawnPoint")
 
 local buyCoinEvent = Instance.new("RemoteEvent")
 buyCoinEvent.Name = "BuyCoinEvent"
@@ -20,16 +24,10 @@ local function purchaseCoin(player)
         return false
     end
 
-    -- Charge first, then create the coin.
+    -- Charge first, then create the coin at the dispenser outlet.
     money.Value -= Config.Coin.SpawnCost
 
-    local spawnPosition = Vector3.new(
-        math.random(-4, 4),
-        8,
-        math.random(-3, 3)
-    )
-
-    CoinFactory.Create(player.UserId, spawnPosition)
+    CoinFactory.Create(player.UserId, spawnPoint.Position)
     print(player.Name .. " bought a coin for $" .. Config.Coin.SpawnCost)
     return true
 end
