@@ -56,6 +56,10 @@ for _, player in ipairs(Players:GetPlayers()) do
 end
 
 local function performRebirth(player)
+    if player:GetAttribute("DataLoaded") ~= true then
+        return
+    end
+
     if rebirthInProgress[player] then
         return
     end
