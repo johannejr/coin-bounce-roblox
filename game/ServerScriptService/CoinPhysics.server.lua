@@ -1,6 +1,6 @@
 -- CoinPhysics.server.lua
--- Gives every coin near-perfectly elastic, frictionless collision physics.
--- Coins retain their bounce energy instead of gradually settling.
+-- Coins lose bounce energy naturally, so they can eventually settle
+-- on a payout pad and be relaunched by its physical piston movement.
 
 local coinsFolder = workspace:WaitForChild("Coins")
 
@@ -9,17 +9,14 @@ local function setupCoin(coin)
         return
     end
 
-    -- Maximum elasticity and zero friction make collisions conserve
-    -- as much motion energy as Roblox's physics solver allows.
     coin.CustomPhysicalProperties = PhysicalProperties.new(
-        1, -- Density
-        0, -- Friction
-        1, -- Elasticity
-        1, -- Friction weight
-        1  -- Elasticity weight
+        1,    -- Density
+        0.35, -- Friction
+        0.35, -- Elasticity
+        1,    -- Friction weight
+        1     -- Elasticity weight
     )
 
-    -- Give newly created coins a small initial upward bounce.
     local impulse = Vector3.new(0, 4, 0) * coin.AssemblyMass
     coin:ApplyImpulse(impulse)
 end
@@ -30,4 +27,4 @@ end
 
 coinsFolder.ChildAdded:Connect(setupCoin)
 
-print("Coin physics is ready: maximum elasticity and zero friction.")
+print("Coin physics is ready: bounce energy gradually dissipates.")
