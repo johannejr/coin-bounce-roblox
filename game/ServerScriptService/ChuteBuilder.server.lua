@@ -20,6 +20,10 @@ local FLOOR_THICKNESS = 0.35
 local ROOF_THICKNESS = 0.25
 local TRAVEL_SPEED = 9
 local ROTATION_DEGREES = 90
+local EXIT_BOOST_SPEED = 3.5
+local EXIT_OPENING_Y = 23.5
+local EXIT_HALF_WIDTH = 9.5
+local ARENA_HALF_DEPTH = 7.2
 
 -- The route rises outside the arena's right wall, then curves back
 -- over the open top. The final section enters through the top opening.
@@ -133,6 +137,23 @@ for index = 1, #points - 1 do
 end
 
 local activeCoins = {}
+local boostedCoins = {}
+local randomGenerator = Random.new()
+
+local function applyExitBoost(coin)
+    if boostedCoins[coin] then
+        return
+    end
+
+    -- The downward component is always dominant, so every random
+    -- direction still sends the coin into the arena.
+    local randomX = randomGenerator:NextNumber(-0.45, 0.45)
+    local randomZ = randomGenerator:NextNumber(-0.45, 0.45)
+    local direction = Vector3.new(randomX, -1, randomZ).Unit
+
+    coin:ApplyImpulse(direction * coin.AssemblyMass * EXIT_BOOST_SPEED)
+    boostedCoins[coin] = true
+end
 
 local function getOrCreateRotator(coin)
     local state = activeCoins[coin]
@@ -197,6 +218,16 @@ RunService.Heartbeat:Connect(function()
 
     for _, coin in ipairs(coinsFolder:GetChildren()) do
         if coin:IsA("BasePart") and coin.Name == "Coin" and not coin.Anchored then
+            -- Once the coin has cleared the top opening and is falling
+            -- into the arena, give it one small randomized inward boost.
+            local insideTopOpening = coin.Position.Y < EXIT_OPENING_Y
+                and math.abs(coin.Position.X) <= EXIT_HALF_WIDTH
+                and math.abs(coin.Position.Z) <= ARENA_HALF_DEPTH
+
+            if insideTopOpening then
+                applyExitBoost(coin)
+            end
+
             local segment, progress = findSegment(coin)
 
             if segment then
@@ -222,6 +253,12 @@ RunService.Heartbeat:Connect(function()
             state.align:Destroy()
             state.attachment:Destroy()
             activeCoins[coin] = nil
+        end
+    end
+
+    for coin in pairs(boostedCoins) do
+        if not coin.Parent then
+            boostedCoins[coin] = nil
         end
     end
 end)
