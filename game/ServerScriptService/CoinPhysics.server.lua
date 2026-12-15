@@ -1,5 +1,5 @@
 -- CoinPhysics.server.lua
--- Gives every spawned coin bouncy physics and a starting push.
+-- Gives every spawned coin bouncy physics and a small upward starting bounce.
 
 local coinsFolder = workspace:WaitForChild("Coins")
 
@@ -17,21 +17,16 @@ local function setupCoin(coin)
         1     -- Elasticity weight
     )
 
-    -- Push the coin in a random horizontal direction.
-    local pushX = math.random(-10, 10)
-    local pushZ = math.random(-10, 10)
-
-    -- ApplyImpulse uses mass, so the push behaves consistently.
-    local impulse = Vector3.new(pushX, 4, pushZ) * coin.AssemblyMass
+    -- Keep the initial movement vertical so the conveyor controls
+    -- the coin's left-to-right travel.
+    local impulse = Vector3.new(0, 4, 0) * coin.AssemblyMass
     coin:ApplyImpulse(impulse)
 end
 
--- Handle coins that already exist.
 for _, coin in ipairs(coinsFolder:GetChildren()) do
     setupCoin(coin)
 end
 
--- Handle coins created later.
 coinsFolder.ChildAdded:Connect(setupCoin)
 
 print("Coin physics is ready.")
