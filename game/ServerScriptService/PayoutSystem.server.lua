@@ -1,5 +1,5 @@
 -- PayoutSystem.server.lua
--- Awards each coin's payout to its owner and shows a floating money popup.
+-- Awards payouts and builds physical spring-return payout pads.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,15 @@ payoutFolder.Parent = Workspace
 
 local PAYOUT_COOLDOWN = Config.Payout.Cooldown
 local lastPayout = {}
+local pads = {}
+local pendingCoins = {}
+local launchingCoins = {}
+
+local STOP_SPEED = 0.65
+local STOPPED_DURATION = 0.45
+local RETRACT_DISTANCE = 1.2
+local RETRACT_TIME = 0.11
+local SNAP_TIME = 0.085
 
 local function showMoneyPopup(coin, value)
     local billboard = Instance.new("BillboardGui")
@@ -41,14 +50,10 @@ local function showMoneyPopup(coin, value)
         TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
         {StudsOffset = Vector3.new(0, 4, 0)}
     )
-
     local fadeTween = TweenService:Create(
         label,
         TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        {
-            TextTransparency = 1,
-            TextStrokeTransparency = 1,
-        }
+        {TextTransparency = 1, TextStrokeTransparency = 1}
     )
 
     floatTween:Play()
@@ -57,7 +62,6 @@ local function showMoneyPopup(coin, value)
 end
 
 local function setupPlayer(player)
-    -- Create leaderboard stats if they do not already exist.
     local leaderstats = player:FindFirstChild("leaderstats")
     if not leaderstats then
         leaderstats = Instance.new("Folder")
@@ -73,7 +77,6 @@ local function setupPlayer(player)
         money.Parent = leaderstats
     end
 
-    -- Give unowned starter coins to the first player who joins.
     for _, coin in ipairs(coinsFolder:GetChildren()) do
         if coin:GetAttribute("OwnerUserId") == nil then
             coin:SetAttribute("OwnerUserId", player.UserId)
@@ -82,13 +85,10 @@ local function setupPlayer(player)
 end
 
 Players.PlayerAdded:Connect(setupPlayer)
-
--- Also handle players who joined before this script started.
 for _, player in ipairs(Players:GetPlayers()) do
     setupPlayer(player)
 end
 
--- If a coin is created later without an owner, assign it to the first player.
 coinsFolder.ChildAdded:Connect(function(coin)
     if coin:GetAttribute("OwnerUserId") == nil then
         local player = Players:GetPlayers()[1]
@@ -105,24 +105,18 @@ local function awardPayout(hit)
 
     local value = hit:GetAttribute("Value")
     local ownerUserId = hit:GetAttribute("OwnerUserId")
-
     if typeof(value) ~= "number" or typeof(ownerUserId) ~= "number" then
         return
     end
 
     local now = os.clock()
-    local previousPayout = lastPayout[hit] or 0
-    if now - previousPayout < PAYOUT_COOLDOWN then
+    if now - (lastPayout[hit] or 0) < PAYOUT_COOLDOWN then
         return
     end
     lastPayout[hit] = now
 
     local player = Players:GetPlayerByUserId(ownerUserId)
-    if not player then
-        return
-    end
-
-    local leaderstats = player:FindFirstChild("leaderstats")
+    local leaderstats = player and player:FindFirstChild("leaderstats")
     local money = leaderstats and leaderstats:FindFirstChild("Money")
     if money then
         money.Value += value
@@ -131,9 +125,117 @@ local function awardPayout(hit)
     end
 end
 
+local function isCoinTouchingPad(coin, pad)
+    if not coin.Parent or not pad.Parent then
+        return false
+    end
+
+    for _, touchingPart in ipairs(pad:GetTouchingParts()) do
+        if touchingPart == coin then
+            return true
+        end
+    end
+    return false
+end
+
+local function animatePads(padsToMove)
+    local retractTweens = {}
+    local returnTweens = {}
+
+    for _, pad in ipairs(padsToMove) do
+        local home = pad.CFrame
+        local retracted = home * CFrame.new(0, -RETRACT_DISTANCE, 0)
+
+        local retractTween = TweenService:Create(
+            pad,
+            TweenInfo.new(RETRACT_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+            {CFrame = retracted}
+        )
+        local returnTween = TweenService:Create(
+            pad,
+            TweenInfo.new(SNAP_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+            {CFrame = home}
+        )
+
+        table.insert(retractTweens, retractTween)
+        table.insert(returnTweens, returnTween)
+        retractTween:Play()
+    end
+
+    for _, tween in ipairs(retractTweens) do
+        tween.Completed:Wait()
+    end
+
+    for _, tween in ipairs(returnTweens) do
+        tween:Play()
+    end
+    for _, tween in ipairs(returnTweens) do
+        tween.Completed:Wait()
+    end
+end
+
+local function waitForStoppedCoin(coin)
+    local stoppedFor = 0
+    while coin.Parent == coinsFolder and stoppedFor < STOPPED_DURATION do
+        local touchingAnyPad = false
+        for _, pad in ipairs(pads) do
+            if isCoinTouchingPad(coin, pad) then
+                touchingAnyPad = true
+                break
+            end
+        end
+
+        if not touchingAnyPad then
+            return false
+        end
+
+        if coin.AssemblyLinearVelocity.Magnitude <= STOP_SPEED
+            and coin.AssemblyAngularVelocity.Magnitude <= 1 then
+            stoppedFor += task.wait(0.05)
+        else
+            stoppedFor = 0
+            task.wait(0.05)
+        end
+    end
+
+    return coin.Parent == coinsFolder and stoppedFor >= STOPPED_DURATION
+end
+
+local function watchCoinForPiston(coin)
+    if pendingCoins[coin] or launchingCoins[coin] then
+        return
+    end
+    pendingCoins[coin] = true
+
+    task.spawn(function()
+        local stopped = waitForStoppedCoin(coin)
+        pendingCoins[coin] = nil
+
+        if not stopped or launchingCoins[coin] then
+            return
+        end
+
+        local touchingPads = {}
+        for _, pad in ipairs(pads) do
+            if isCoinTouchingPad(coin, pad) then
+                table.insert(touchingPads, pad)
+            end
+        end
+
+        if #touchingPads == 0 then
+            return
+        end
+
+        launchingCoins[coin] = true
+        animatePads(touchingPads)
+        task.wait(0.2)
+        launchingCoins[coin] = nil
+    end)
+end
+
 local function createPayoutZone(name, position, size, rotationDegrees)
     local zone = Instance.new("Part")
-    zone.Name = name
+    zone.Name = name .. "Detector"
     zone.Size = size
     zone.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.rad(rotationDegrees))
     zone.Anchored = true
@@ -141,14 +243,31 @@ local function createPayoutZone(name, position, size, rotationDegrees)
     zone.CanTouch = true
     zone.Transparency = 1
     zone.Parent = payoutFolder
-
     zone.Touched:Connect(awardPayout)
+
+    local pad = Instance.new("Part")
+    pad.Name = name
+    pad.Size = Vector3.new(size.X, 0.5, size.Z)
+    pad.CFrame = zone.CFrame * CFrame.new(0, -0.25, 0)
+    pad.Anchored = true
+    pad.CanCollide = true
+    pad.CanTouch = true
+    pad.Material = Enum.Material.Metal
+    pad.Color = Color3.fromRGB(190, 195, 205)
+    pad.TopSurface = Enum.SurfaceType.Smooth
+    pad.BottomSurface = Enum.SurfaceType.Smooth
+    pad.Parent = payoutFolder
+
+    table.insert(pads, pad)
+    pad.Touched:Connect(function(hit)
+        if hit:IsA("BasePart") and hit.Parent == coinsFolder then
+            watchCoinForPiston(hit)
+        end
+    end)
 end
 
--- Starter hitboxes for the three lower payout sections.
--- Their positions need visual adjustment once we can test in Studio.
-createPayoutZone("LeftPayoutStrip", Vector3.new(-10, 5, 0), Vector3.new(11, 2, 3), -45)
-createPayoutZone("BottomPayoutStrip", Vector3.new(0, 0.5, 0), Vector3.new(13, 2, 3), 0)
-createPayoutZone("RightPayoutStrip", Vector3.new(10, 5, 0), Vector3.new(11, 2, 3), 45)
+createPayoutZone("LeftPayoutPad", Vector3.new(-10, 5, 0), Vector3.new(11, 2, 3), -45)
+createPayoutZone("BottomPayoutPad", Vector3.new(0, 0.5, 0), Vector3.new(13, 2, 3), 0)
+createPayoutZone("RightPayoutPad", Vector3.new(10, 5, 0), Vector3.new(11, 2, 3), 45)
 
-print("Owner-based payout system ready. Cooldown: " .. PAYOUT_COOLDOWN .. " seconds.")
+print("Payout system ready with physical spring-return piston pads.")
