@@ -2,17 +2,19 @@
 -- Awards each coin's payout to its owner and shows a floating money popup.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local coinsFolder = Workspace:WaitForChild("Coins")
 
 local payoutFolder = Instance.new("Folder")
 payoutFolder.Name = "PayoutZones"
 payoutFolder.Parent = Workspace
 
-local PAYOUT_COOLDOWN = 0.5
+local PAYOUT_COOLDOWN = Config.Payout.Cooldown
 local lastPayout = {}
 
 local function showMoneyPopup(coin, value)
@@ -149,4 +151,4 @@ createPayoutZone("LeftPayoutStrip", Vector3.new(-10, 5, 0), Vector3.new(11, 2, 3
 createPayoutZone("BottomPayoutStrip", Vector3.new(0, 0.5, 0), Vector3.new(13, 2, 3), 0)
 createPayoutZone("RightPayoutStrip", Vector3.new(10, 5, 0), Vector3.new(11, 2, 3), 45)
 
-print("Owner-based payout system ready.")
+print("Owner-based payout system ready. Cooldown: " .. PAYOUT_COOLDOWN .. " seconds.")
