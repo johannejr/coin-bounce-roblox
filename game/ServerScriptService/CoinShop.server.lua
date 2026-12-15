@@ -63,6 +63,10 @@ local function processQueue()
 end
 
 local function purchaseCoin(player)
+    if player:GetAttribute("DataLoaded") ~= true then
+        return false
+    end
+
     local leaderstats = player:FindFirstChild("leaderstats")
     local money = leaderstats and leaderstats:FindFirstChild("Money")
 
