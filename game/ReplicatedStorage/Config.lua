@@ -10,7 +10,7 @@ local Config = {
     },
 
     Payout = {
-        Cooldown = 0.5,
+        Cooldown = 0.1,
     },
 
     Arena = {
