@@ -20,7 +20,13 @@ function CoinFactory.Create(ownerUserId, position)
     local coin = Instance.new("Part")
     coin.Name = "Coin"
     coin.Shape = Enum.PartType.Cylinder
-    coin.Position = position or Vector3.new(0, 8, 0)
+
+    -- Roblox cylinders have their circular faces along local X.
+    -- Rotate the cylinder so its circular face points upward.
+    local spawnPosition = position or Vector3.new(0, 8, 0)
+    coin.CFrame = CFrame.new(spawnPosition)
+        * CFrame.Angles(0, 0, math.rad(90))
+
     coin.Anchored = false
     coin.CanCollide = true
 
