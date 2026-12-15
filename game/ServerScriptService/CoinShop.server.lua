@@ -1,5 +1,6 @@
 -- CoinShop.server.lua
 -- Handles purchases from both the screen button and the physical shop pad.
+-- Paid coins wait in a queue when the conveyor's dispenser area is occupied.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,51 @@ local buyCoinEvent = Instance.new("RemoteEvent")
 buyCoinEvent.Name = "BuyCoinEvent"
 buyCoinEvent.Parent = ReplicatedStorage
 
+local MAX_QUEUE_SIZE = 20
+local SPAWN_CLEARANCE_X = 2.4
+local SPAWN_CLEARANCE_Z = 2.2
+local CHECK_INTERVAL = 0.1
+
+local pendingCoins = {}
+local isProcessingQueue = false
+
+local function isDispenserClear()
+    for _, coin in ipairs(coinsFolder:GetChildren()) do
+        if coin:IsA("BasePart") and coin.Name == "Coin" then
+            local offset = coin.Position - spawnPoint.Position
+
+            if math.abs(offset.X) < SPAWN_CLEARANCE_X
+                and math.abs(offset.Z) < SPAWN_CLEARANCE_Z
+                and math.abs(offset.Y) < 3 then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+local function processQueue()
+    if isProcessingQueue then
+        return
+    end
+
+    isProcessingQueue = true
+
+    while #pendingCoins > 0 do
+        if isDispenserClear() then
+            local request = table.remove(pendingCoins, 1)
+            CoinFactory.Create(request.userId, spawnPoint.Position)
+            print("Dispensed a queued coin for user " .. request.userId)
+        else
+            -- The belt is occupied near the outlet, so pause dispensing.
+            task.wait(CHECK_INTERVAL)
+        end
+    end
+
+    isProcessingQueue = false
+end
+
 local function purchaseCoin(player)
     local leaderstats = player:FindFirstChild("leaderstats")
     local money = leaderstats and leaderstats:FindFirstChild("Money")
@@ -24,11 +70,19 @@ local function purchaseCoin(player)
         return false
     end
 
-    -- Charge first, then create the coin at the dispenser outlet.
-    money.Value -= Config.Coin.SpawnCost
+    if #pendingCoins >= MAX_QUEUE_SIZE then
+        warn("Coin dispenser queue is full for " .. player.Name)
+        return false
+    end
 
-    CoinFactory.Create(player.UserId, spawnPoint.Position)
-    print(player.Name .. " bought a coin for $" .. Config.Coin.SpawnCost)
+    -- Charge once when the request is accepted into the dispenser queue.
+    money.Value -= Config.Coin.SpawnCost
+    table.insert(pendingCoins, {
+        userId = player.UserId,
+    })
+
+    task.spawn(processQueue)
+    print(player.Name .. " queued a coin for $" .. Config.Coin.SpawnCost)
     return true
 end
 
@@ -89,4 +143,4 @@ Players.PlayerRemoving:Connect(function(player)
     padCooldowns[player] = nil
 end)
 
-print("Coin shop is ready.")
+print("Coin shop and queued dispenser are ready.")
