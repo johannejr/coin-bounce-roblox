@@ -20,6 +20,16 @@ local Config = {
         FrontTransparency = 0.7,
     },
 
+    Conveyor = {
+        Length = 28,
+        Width = 3.9,
+        Thickness = 0.5,
+        Height = 0.25,
+        RailHeight = 1.5,
+        RailThickness = 0.25,
+        StartingSpeed = 4,
+    },
+
     Rebirth = {
         BonusBase = 100,
         BonusDivisor = 100,
