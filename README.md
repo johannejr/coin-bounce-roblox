@@ -6,20 +6,24 @@ The project is being developed incrementally, with server-side scripts handling 
 
 ## Current status
 
-Coin Bounce is an early playable-systems prototype. Several core systems have been implemented in code, but the full game is **not yet tested in Roblox Studio** and is not ready for release.
+Coin Bounce is an early gameplay-systems prototype. Core systems and the first per-player arena architecture have been added to the repository, but the project is **not yet tested in Roblox Studio** and is not ready for release.
 
 ### Implemented in code
 
+- **Per-player arena provisioning** — the completed arena template is cloned for each player and placed around the hub area in expandable circular rings.
+- **Arena ownership** — each arena records its owner's UserId and name.
+- **Separate coin folders** — each player's coins are stored inside that player's arena.
+- **Player spawning** — players are moved to the spawn point inside their own arena.
 - **Coin creation and appearance** — coins are created with tier-based sizing and metallic colours.
 - **Coin physics** — coins bounce with energy loss so they can eventually settle.
-- **Coin merging** — eligible coins belonging to the same player and having the same level can merge.
-- **Payout zones** — coins touching payout detectors award money, with a payout cooldown.
-- **Payout pistons** — when a coin settles on a payout pad, the pad or pads touching it retract and snap forward to relaunch it through physical movement.
-- **Conveyor** — a belt with guide rails transports coins towards the arena.
-- **Dispenser and queue** — purchased coins are queued and dispensing pauses while the outlet is occupied.
-- **Chute** — an enclosed sloped chute is scripted to rotate coins from flat to upright as they enter the arena.
-- **Coin shop logic** — supports purchase requests from a screen-button RemoteEvent and a physical purchase pad.
-- **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the rebirthing player's coins.
+- **Coin merging** — eligible coins merge only inside the same player's arena and must have the same owner and level.
+- **Payout zones** — each arena has its own payout detectors and physical payout pads.
+- **Payout pistons** — when a coin settles on a payout pad, only the pad or pads touching it retract and snap forward to relaunch it.
+- **Conveyor** — each arena has its own belt and guide rails, with independent coin movement.
+- **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
+- **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
+- **Coin shop logic** — supports purchase requests from a screen-button RemoteEvent and the player's own physical purchase pad.
+- **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
 - **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
 
 > **Testing note:** These systems have been written to the repository, but their behaviour and physical interactions still need to be verified in Roblox Studio. DataStore testing requires a published experience and Studio API access enabled.
@@ -27,39 +31,40 @@ Coin Bounce is an early playable-systems prototype. Several core systems have be
 ## Gameplay flow
 
 ```text
-Purchase a coin
+Player joins
     |
     v
-Coin enters the dispenser queue
+Server loads player data
     |
     v
-Conveyor transports the coin
+Server clones a private arena
     |
     v
-Chute rotates the coin upright
+Player receives a starter coin
     |
     v
-Coin enters the arena and bounces
-    |
-    +----> Coin loses energy and settles
-    |              |
-    |              v
-    |       Touching payout pad(s)?
-    |              |
-    |              v
-    |       Pad(s) retract and snap forward
-    |              |
-    |              v
-    |       Physical pad movement relaunches coin
-    |              |
-    +--------------+
+Purchase more coins
     |
     v
-Payouts build the player's money
+Personal dispenser queue
     |
-    +----> Merge eligible coins
+    v
+Personal conveyor transports coins
     |
-    +----> Buy more coins or rebirth
+    v
+Personal chute rotates coins upright
+    |
+    v
+Coins bounce and lose energy
+    |
+    v
+Personal payout pads relaunch stopped coins
+    |
+    v
+Earn Bouncee Bucks and merge eligible coins
+    |
+    v
+Buy more coins or rebirth
 ```
 
 ## Player data
@@ -79,13 +84,25 @@ The rebirth boost is recalculated from the saved rebirth count when data loads. 
 
 **Important:** lifetime earnings, highest individual coin value, coin inventory, and other future progression are not currently included in the saved data structure.
 
+## Per-player arena architecture
+
+The server builds one arena template, then clones it for each player. Each clone is stored under `workspace.PlayerArenas` and has an `OwnerUserId` attribute.
+
+Each arena contains its own:
+- Conveyor, dispenser, and chute.
+- Payout detectors and physical payout pads.
+- `Coins` folder.
+- Physical coin purchase pad.
+
+The arena clones are arranged around the centre in circular rings. This is an initial layout for the future central hub; hub paths, decorations, and leaderboards are not implemented yet.
+
 ## Roadmap
 
-1. **Studio validation** — test spawning, conveyor movement, chute alignment, coin physics, payout pistons, merging, and DataStore persistence.
-2. **Multiplayer arenas** — give each player a separate arena and ensure coins and purchases are isolated correctly.
+1. **Studio validation** — test arena provisioning, character placement, spawning, conveyor movement, chute alignment, coin physics, payout pistons, merging, and DataStore persistence.
+2. **Multiplayer isolation** — verify that purchases, payouts, merging, and rebirths cannot affect another player's arena.
 3. **Player interfaces** — build shop, rebirth, upgrade, and settings interfaces.
 4. **Progression** — finish Auto Dispensing and dispensing/conveyor speed upgrades.
-5. **Central hub** — add the coin fountain and global leaderboards.
+5. **Central hub** — add the coin fountain, paths, and global leaderboards.
 6. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
 
 ## Project layout
@@ -98,6 +115,7 @@ game/
     CoinFactory.lua
   ServerScriptService/
     ArenaBuilder.server.lua
+    ArenaProvisioner.server.lua
     ChuteBuilder.server.lua
     CoinMerge.server.lua
     CoinPhysics.server.lua
