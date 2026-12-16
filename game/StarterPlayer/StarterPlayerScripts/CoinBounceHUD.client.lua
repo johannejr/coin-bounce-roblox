@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local buyCoinEvent = ReplicatedStorage:WaitForChild("BuyCoinEvent")
+local purchaseFeedback = ReplicatedStorage:WaitForChild("PurchaseFeedback")
 local rebirthRequest = ReplicatedStorage:WaitForChild("RebirthRequest")
 
 local leaderstats = player:WaitForChild("leaderstats")
@@ -132,6 +133,99 @@ local rebirthButton = makeButton(
     Color3.fromRGB(105, 85, 175),
     2
 )
+
+local purchaseToast = create("TextLabel", {
+    Name = "PurchaseToast",
+    AnchorPoint = Vector2.new(1, 1),
+    Position = UDim2.new(1, -14, 1, -140),
+    Size = UDim2.fromOffset(250, 34),
+    BackgroundColor3 = Color3.fromRGB(25, 29, 39),
+    BackgroundTransparency = 0.08,
+    BorderSizePixel = 0,
+    Font = Enum.Font.GothamBold,
+    Text = "",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 17,
+    Visible = false,
+    ZIndex = 4,
+}, gui)
+create("UICorner", {CornerRadius = UDim.new(0, 9)}, purchaseToast)
+
+local toastColors = {
+    success = Color3.fromRGB(70, 220, 120),
+    failed = Color3.fromRGB(255, 85, 85),
+    queued = Color3.fromRGB(255, 190, 65),
+}
+local toastMessages = {
+    success = "Purchase successful!",
+    failed = "Purchase failed!",
+    queued = "Purchase queued!",
+}
+local guiToastVersion = 0
+local padToastVersion = 0
+
+local function showGuiPurchaseToast(status)
+    guiToastVersion += 1
+    local version = guiToastVersion
+    purchaseToast.Text = toastMessages[status] or toastMessages.failed
+    purchaseToast.TextColor3 = toastColors[status] or toastColors.failed
+    purchaseToast.Visible = true
+
+    task.delay(2.2, function()
+        if guiToastVersion == version then
+            purchaseToast.Visible = false
+        end
+    end)
+end
+
+local function showPadPurchaseToast(status)
+    local arenas = workspace:FindFirstChild("PlayerArenas")
+    local arena = arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
+    local pad = arena and arena:FindFirstChild("CoinPurchasePad")
+    if not pad then return end
+
+    padToastVersion += 1
+    local version = padToastVersion
+
+    local sign = pad:FindFirstChild("LocalPurchaseFeedback")
+    if not sign then
+        sign = Instance.new("BillboardGui")
+        sign.Name = "LocalPurchaseFeedback"
+        sign.Size = UDim2.fromOffset(220, 48)
+        sign.StudsOffset = Vector3.new(0, 4.2, 0)
+        sign.AlwaysOnTop = true
+        sign.Adornee = pad
+        sign.Parent = player:WaitForChild("PlayerGui")
+
+        local label = Instance.new("TextLabel")
+        label.Name = "Message"
+        label.Size = UDim2.fromScale(1, 1)
+        label.BackgroundTransparency = 1
+        label.TextStrokeTransparency = 0.25
+        label.TextScaled = true
+        label.Font = Enum.Font.GothamBold
+        label.Parent = sign
+    end
+
+    local label = sign:FindFirstChild("Message")
+    if not label then return end
+    label.Text = toastMessages[status] or toastMessages.failed
+    label.TextColor3 = toastColors[status] or toastColors.failed
+
+    task.delay(2.2, function()
+        if padToastVersion == version and sign.Parent then
+            sign:Destroy()
+        end
+    end)
+end
+
+purchaseFeedback.OnClientEvent:Connect(function(status, source)
+    if source == "Pad" then
+        showPadPurchaseToast(status)
+    else
+        showGuiPurchaseToast(status)
+    end
+end)
 
 local confirmation = create("Frame", {
     Name = "RebirthConfirmation",
