@@ -1,30 +1,29 @@
 -- CoinPhysics.server.lua
--- Coins lose bounce energy naturally, so they can eventually settle
--- on a payout pad and be relaunched by its physical piston movement.
+-- Applies natural energy loss to every player's own coins.
 
-local coinsFolder = workspace:WaitForChild("Coins")
+local Workspace = game:GetService("Workspace")
 
 local function setupCoin(coin)
-    if not coin:IsA("BasePart") then
+    if not coin:IsA("BasePart") or coin:GetAttribute("PhysicsReady") then
         return
     end
-
-    coin.CustomPhysicalProperties = PhysicalProperties.new(
-        1,    -- Density
-        0.35, -- Friction
-        0.35, -- Elasticity
-        1,    -- Friction weight
-        1     -- Elasticity weight
-    )
-
-    local impulse = Vector3.new(0, 4, 0) * coin.AssemblyMass
-    coin:ApplyImpulse(impulse)
+    coin:SetAttribute("PhysicsReady", true)
+    coin.CustomPhysicalProperties = PhysicalProperties.new(1, 0.35, 0.35, 1, 1)
+    coin:ApplyImpulse(Vector3.new(0, 4, 0) * coin.AssemblyMass)
 end
 
-for _, coin in ipairs(coinsFolder:GetChildren()) do
-    setupCoin(coin)
+local function setupArena(arena)
+    local coins = arena:WaitForChild("Coins")
+    coins.ChildAdded:Connect(setupCoin)
+    for _, coin in ipairs(coins:GetChildren()) do
+        setupCoin(coin)
+    end
 end
 
-coinsFolder.ChildAdded:Connect(setupCoin)
+local arenas = Workspace:WaitForChild("PlayerArenas")
+arenas.ChildAdded:Connect(setupArena)
+for _, arena in ipairs(arenas:GetChildren()) do
+    task.spawn(setupArena, arena)
+end
 
-print("Coin physics is ready: bounce energy gradually dissipates.")
+print("Per-arena coin physics is ready.")
