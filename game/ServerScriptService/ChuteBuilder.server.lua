@@ -216,7 +216,8 @@ RunService.Heartbeat:Connect(function()
                         state.lastSeen = now
                         local roll = math.rad(ROTATION_DEGREES * progress)
                         state.align.CFrame =
-                            CFrame.Angles(roll, 0, 0)
+                            arenaPivot.Rotation
+                            * CFrame.Angles(roll, 0, 0)
                             * CFrame.Angles(0, 0, math.rad(90))
                         coin.AssemblyLinearVelocity =
                             segment.CFrame.RightVector * TRAVEL_SPEED
