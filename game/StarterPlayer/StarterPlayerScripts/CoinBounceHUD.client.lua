@@ -15,13 +15,8 @@ local rebirths = leaderstats:WaitForChild("Rebirths")
 
 local function formatNumber(number)
     local value = tostring(math.floor(number))
-    local formatted = value
-    while true do
-        local nextValue, count = formatted:gsub("^(%-?%d+)(%d%d%d)", "%1,%2")
-        formatted = nextValue
-        if count == 0 then break end
-    end
-    return formatted
+    local reversed = value:reverse():gsub("(%d%d%d)", "%1,")
+    return reversed:reverse():gsub("^,", "")
 end
 
 local function create(className, properties, parent)
