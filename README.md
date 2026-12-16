@@ -25,6 +25,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Coin shop logic** — supports purchase requests from a screen-button RemoteEvent and the player's own physical purchase pad.
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
 - **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
+- **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes a mobile-friendly coin purchase button and a rebirth confirmation panel.
 
 > **Testing note:** These systems have been written to the repository, but their behaviour and physical interactions still need to be verified in Roblox Studio. DataStore testing requires a published experience and Studio API access enabled.
 
@@ -100,7 +101,7 @@ The arena clones are arranged around the centre in circular rings. This is an in
 
 1. **Studio validation** — test arena provisioning, character placement, spawning, conveyor movement, chute alignment, coin physics, payout pistons, merging, and DataStore persistence.
 2. **Multiplayer isolation** — verify that purchases, payouts, merging, and rebirths cannot affect another player's arena.
-3. **Player interfaces** — build shop, rebirth, upgrade, and settings interfaces.
+3. **Player interfaces** — basic balance/purchase/rebirth HUD is in place; add purchase feedback, upgrade controls, Auto Dispensing toggle, and settings.
 4. **Progression** — finish Auto Dispensing and dispensing/conveyor speed upgrades.
 5. **Central hub** — add the coin fountain, paths, and global leaderboards.
 6. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
@@ -127,6 +128,9 @@ game/
     PayoutSystem.server.lua
     PlayerData.server.lua
     RebirthSystem.server.lua
+  StarterPlayer/
+    StarterPlayerScripts/
+      CoinBounceHUD.client.lua
 docs/
   GAMEPLAY.md
 ```
