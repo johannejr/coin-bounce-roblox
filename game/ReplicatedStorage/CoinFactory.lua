@@ -1,35 +1,48 @@
 -- CoinFactory.lua
--- Creates coins in one consistent way for the spawner and shop.
+-- Creates coins inside the correct player's private arena.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinColors = require(ReplicatedStorage:WaitForChild("CoinColors"))
 
--- Create the shared folder if it does not exist yet.
-local coinsFolder = workspace:FindFirstChild("Coins")
-if not coinsFolder then
-    coinsFolder = Instance.new("Folder")
-    coinsFolder.Name = "Coins"
-    coinsFolder.Parent = workspace
-end
-
 local CoinFactory = {}
 
-function CoinFactory.Create(ownerUserId, position)
+local function findArena(ownerUserId)
+    local arenas = workspace:FindFirstChild("PlayerArenas")
+    if not arenas then
+        return nil
+    end
+
+    for _, arena in ipairs(arenas:GetChildren()) do
+        if arena:GetAttribute("OwnerUserId") == ownerUserId then
+            return arena
+        end
+    end
+    return nil
+end
+
+function CoinFactory.Create(ownerUserId, position, arena)
+    arena = arena or findArena(ownerUserId)
+    if not arena then
+        warn("Cannot create coin: owner's arena is not ready.")
+        return nil
+    end
+
+    local coinsFolder = arena:FindFirstChild("Coins")
+    if not coinsFolder then
+        warn("Cannot create coin: arena has no Coins folder.")
+        return nil
+    end
+
     local coin = Instance.new("Part")
     coin.Name = "Coin"
     coin.Shape = Enum.PartType.Cylinder
 
-    -- Roblox cylinders have their circular faces along local X.
-    -- Rotate the cylinder so its circular face points upward.
     local spawnPosition = position or Vector3.new(0, 8, 0)
-    coin.CFrame = CFrame.new(spawnPosition)
-        * CFrame.Angles(0, 0, math.rad(90))
-
+    coin.CFrame = CFrame.new(spawnPosition) * CFrame.Angles(0, 0, math.rad(90))
     coin.Anchored = false
     coin.CanCollide = true
-
     CoinColors.Apply(coin, 1)
 
     local startingValue = Config.Coin.StartingValue
@@ -46,11 +59,7 @@ function CoinFactory.Create(ownerUserId, position)
 
     coin:SetAttribute("Value", startingValue)
     coin:SetAttribute("Level", 1)
-
-    if ownerUserId then
-        coin:SetAttribute("OwnerUserId", ownerUserId)
-    end
-
+    coin:SetAttribute("OwnerUserId", ownerUserId)
     coin.Parent = coinsFolder
     return coin
 end
