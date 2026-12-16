@@ -32,12 +32,16 @@ local ARENA_RING_RADIUS = 85
 local nextSlot = 0
 local playerArenas = {}
 
+local ARENAS_PER_RING = 12
 local function getArenaCFrame(slot)
-    local angle = (slot - 1) * math.rad(35)
+    local ringIndex = math.floor((slot - 1) / ARENAS_PER_RING)
+    local slotInRing = (slot - 1) % ARENAS_PER_RING
+    local angle = slotInRing * (2 * math.pi / ARENAS_PER_RING)
+    local ringRadius = ARENA_RING_RADIUS + ringIndex * 55
     local position = Vector3.new(
-        math.cos(angle) * ARENA_RING_RADIUS,
+        math.cos(angle) * ringRadius,
         0,
-        math.sin(angle) * ARENA_RING_RADIUS
+        math.sin(angle) * ringRadius
     )
     return CFrame.lookAt(position, Vector3.new(0, 0, 0))
 end
