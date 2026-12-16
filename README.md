@@ -26,6 +26,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
 - **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes a mobile-friendly coin purchase button and a rebirth confirmation panel.
+- **Purchase feedback** — shows green success, red failure, or amber queued messages above the GUI purchase button or the player's physical purchase pad. Queued purchases receive a success message when their coin is eventually spawned.
 
 > **Testing note:** These systems have been written to the repository, but their behaviour and physical interactions still need to be verified in Roblox Studio. DataStore testing requires a published experience and Studio API access enabled.
 
