@@ -94,7 +94,7 @@ local controls = create("Frame", {
     Name = "MainControls",
     AnchorPoint = Vector2.new(1, 1),
     Position = UDim2.new(1, -14, 1, -18),
-    Size = UDim2.fromOffset(215, 238),
+    Size = UDim2.fromOffset(215, 250),
     BackgroundTransparency = 1,
 }, gui)
 
