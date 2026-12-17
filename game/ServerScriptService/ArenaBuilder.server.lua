@@ -54,7 +54,12 @@ local function createPanel(name, zPosition, isFront)
     for x = -radius, radius, tileSize do
         for y = -wallHeight / 2, wallHeight / 2, tileSize do
             local samplePoint = Vector2.new(x + tileSize / 2, y + tileSize / 2)
-            if isInsideProfile(samplePoint) then
+            local inDoorwayOpening =
+                isFront
+                and math.abs(samplePoint.X) < 4.5
+                and samplePoint.Y < -1.5
+
+            if isInsideProfile(samplePoint) and not inDoorwayOpening then
                 local tile = Instance.new("Part")
                 tile.Name = "PanelTile"
                 tile.Size = Vector3.new(tileSize + 0.03, tileSize + 0.03, wallThickness)
@@ -100,6 +105,92 @@ for index = 2, #profile do
     wall.Material = Enum.Material.SmoothPlastic
     wall.Parent = arenaFolder
 end
+
+-- Front entrance: a clear rectangular passage through the front panel.
+-- The opening is approximately 9 studs wide and 10.5 studs tall.
+local entranceZ = -depth / 2 - wallThickness / 2
+
+local function createEntrancePart(name, size, position, material, color)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.Position = position
+    part.Anchored = true
+    part.CanCollide = false
+    part.Material = material or Enum.Material.Metal
+    part.Color = color or Color3.fromRGB(65, 75, 95)
+    part.Parent = arenaFolder
+    return part
+end
+
+-- Two side pillars and a top lintel make the doorway visibly rectangular.
+createEntrancePart(
+    "EntranceFrame_Left",
+    Vector3.new(0.8, 10.5, 0.8),
+    Vector3.new(-5, 5.25, entranceZ),
+    Enum.Material.Metal,
+    Color3.fromRGB(55, 65, 85)
+)
+createEntrancePart(
+    "EntranceFrame_Right",
+    Vector3.new(0.8, 10.5, 0.8),
+    Vector3.new(5, 5.25, entranceZ),
+    Enum.Material.Metal,
+    Color3.fromRGB(55, 65, 85)
+)
+createEntrancePart(
+    "EntranceFrame_Top",
+    Vector3.new(10.8, 0.9, 0.8),
+    Vector3.new(0, 10.95, entranceZ),
+    Enum.Material.Metal,
+    Color3.fromRGB(55, 65, 85)
+)
+
+-- Owner username sign above the entrance, facing the central hub.
+local ownerSign = createEntrancePart(
+    "OwnerNameSign",
+    Vector3.new(11, 2.4, 0.5),
+    Vector3.new(0, 14.0, entranceZ - 0.15),
+    Enum.Material.SmoothPlastic,
+    Color3.fromRGB(28, 34, 48)
+)
+local signSurface = Instance.new("SurfaceGui")
+signSurface.Name = "OwnerNameSurface"
+signSurface.Face = Enum.NormalId.Front
+signSurface.PixelsPerStud = 55
+signSurface.Parent = ownerSign
+
+local ownerNameLabel = Instance.new("TextLabel")
+ownerNameLabel.Name = "OwnerNameLabel"
+ownerNameLabel.Size = UDim2.fromScale(1, 1)
+ownerNameLabel.BackgroundTransparency = 1
+ownerNameLabel.Text = "PLAYER ARENA"
+ownerNameLabel.TextColor3 = Color3.fromRGB(235, 220, 160)
+ownerNameLabel.TextScaled = true
+ownerNameLabel.Font = Enum.Font.GothamBold
+ownerNameLabel.Parent = signSurface
+
+-- Owner avatar portrait beside the doorway.
+local avatarPlate = createEntrancePart(
+    "OwnerAvatarPlate",
+    Vector3.new(5.0, 6.0, 0.5),
+    Vector3.new(-8.0, 6.5, entranceZ - 0.15),
+    Enum.Material.SmoothPlastic,
+    Color3.fromRGB(28, 34, 48)
+)
+local avatarSurface = Instance.new("SurfaceGui")
+avatarSurface.Name = "OwnerAvatarSurface"
+avatarSurface.Face = Enum.NormalId.Front
+avatarSurface.PixelsPerStud = 55
+avatarSurface.Parent = avatarPlate
+
+local avatarImage = Instance.new("ImageLabel")
+avatarImage.Name = "AvatarImage"
+avatarImage.Size = UDim2.fromScale(1, 1)
+avatarImage.BackgroundTransparency = 1
+avatarImage.ScaleType = Enum.ScaleType.Crop
+avatarImage.Image = ""
+avatarImage.Parent = avatarSurface
 
 local spawnPoint = Instance.new("Part")
 spawnPoint.Name = "PlayerSpawnPoint"
