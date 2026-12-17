@@ -11,7 +11,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 ### Implemented in code
 
 - **Per-player arena provisioning** — the completed arena template is cloned for each player and placed around the hub area in expandable circular rings.
-- **Arena ownership** — each arena records its owner's UserId and name.
+- **Arena ownership and entrance identity** — each arena records its owner's UserId and name, has a rectangular front entrance, displays the owner's @username above it, and shows the owner's Roblox headshot beside it.
 - **Separate coin folders** — each player's coins are stored inside that player's arena.
 - **Player spawning** — players are moved to the spawn point inside their own arena.
 - **Coin creation and appearance** — coins are created with tier-based sizing and metallic colours.
@@ -109,7 +109,8 @@ The arena clones are arranged around the centre in circular rings. This is an in
 3. **Player interfaces** — balance, purchase, rebirth, Auto Dispensing toggle, and dispensing upgrade controls are in the HUD.
 4. **Progression** — tune Auto Dispensing and dispensing/conveyor speed upgrades after Studio testing.
 5. **Central hub** — add the coin fountain, paths, and global leaderboards.
-6. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
+6. **Arena access** — implement public/private controls, visitor permissions, and the gentle privacy pusher.
+7. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
 
 ## Project layout
 
