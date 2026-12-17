@@ -108,10 +108,10 @@ local selectedLabel = create("TextLabel", {
 
 local toggleRows = {}
 for index, info in ipairs(permissionInfo) do
-    local y = 58 + (index - 1) * 66
+    local y = 54 + (index - 1) * 42
     local label = create("TextLabel", {
         Position = UDim2.fromOffset(10, y),
-        Size = UDim2.new(1, -92, 0, 48),
+        Size = UDim2.new(1, -88, 0, 36),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
         Text = info.Label,
@@ -121,8 +121,8 @@ for index, info in ipairs(permissionInfo) do
         TextXAlignment = Enum.TextXAlignment.Left,
     }, detail)
     local toggle = create("TextButton", {
-        Position = UDim2.new(1, -78, 0, y + 5),
-        Size = UDim2.fromOffset(68, 38),
+        Position = UDim2.new(1, -72, 0, y + 1),
+        Size = UDim2.fromOffset(62, 34),
         BackgroundColor3 = Color3.fromRGB(110, 65, 70),
         Font = Enum.Font.GothamBold,
         Text = "OFF",
