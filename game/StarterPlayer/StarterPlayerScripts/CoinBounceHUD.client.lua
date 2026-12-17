@@ -8,6 +8,9 @@ local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local buyCoinEvent = ReplicatedStorage:WaitForChild("BuyCoinEvent")
 local purchaseFeedback = ReplicatedStorage:WaitForChild("PurchaseFeedback")
+local autoToggleEvent = ReplicatedStorage:WaitForChild("AutoDispensingToggle")
+local speedUpgradeEvent = ReplicatedStorage:WaitForChild("BuyDispenseSpeedUpgrade")
+local instantUpgradeEvent = ReplicatedStorage:WaitForChild("BuyInstantDispenseUpgrade")
 local rebirthRequest = ReplicatedStorage:WaitForChild("RebirthRequest")
 
 local leaderstats = player:WaitForChild("leaderstats")
@@ -91,7 +94,7 @@ local controls = create("Frame", {
     Name = "MainControls",
     AnchorPoint = Vector2.new(1, 1),
     Position = UDim2.new(1, -14, 1, -18),
-    Size = UDim2.fromOffset(190, 112),
+    Size = UDim2.fromOffset(215, 238),
     BackgroundTransparency = 1,
 }, gui)
 
@@ -107,14 +110,14 @@ local function makeButton(name, text, color, order)
     local button = create("TextButton", {
         Name = name,
         LayoutOrder = order,
-        Size = UDim2.new(1, 0, 0, 48),
+        Size = UDim2.new(1, 0, 0, 42),
         BackgroundColor3 = color,
         BorderSizePixel = 0,
         AutoButtonColor = true,
         Font = Enum.Font.GothamBold,
         Text = text,
         TextColor3 = Color3.new(1, 1, 1),
-        TextSize = 17,
+        TextSize = 14,
         TextWrapped = true,
     }, controls)
     create("UICorner", {CornerRadius = UDim.new(0, 11)}, button)
@@ -133,11 +136,29 @@ local rebirthButton = makeButton(
     Color3.fromRGB(105, 85, 175),
     2
 )
+local autoButton = makeButton(
+    "AutoDispensingButton",
+    "AUTO DISPENSING: LOCKED",
+    Color3.fromRGB(75, 90, 85),
+    3
+)
+local speedButton = makeButton(
+    "DispenseSpeedUpgradeButton",
+    "SPEED UPGRADE",
+    Color3.fromRGB(65, 105, 175),
+    4
+)
+local instantButton = makeButton(
+    "InstantDispenseUpgradeButton",
+    "INSTANT CHANCE",
+    Color3.fromRGB(130, 90, 165),
+    5
+)
 
 local purchaseToast = create("TextLabel", {
     Name = "PurchaseToast",
     AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -14, 1, -140),
+    Position = UDim2.new(1, -14, 1, -266),
     Size = UDim2.fromOffset(250, 34),
     BackgroundColor3 = Color3.fromRGB(25, 29, 39),
     BackgroundTransparency = 0.08,
@@ -304,6 +325,57 @@ local function refresh()
     rebirthLabel.Text = "Rebirths: " .. formatNumber(rebirths.Value)
     boostLabel.Text = string.format("Coin boost: %.2fx", boost)
 
+    local unlocked = player:GetAttribute("AutoDispensingUnlocked") == true
+    local enabled = player:GetAttribute("AutoDispensingEnabled") == true
+    local speedLevel = math.clamp(
+        math.floor(tonumber(player:GetAttribute("DispenseSpeedLevel")) or 0),
+        0,
+        Config.AutoDispensing.MaximumSpeedLevel
+    )
+    local minInterval, maxInterval = Config.GetDispenseInterval(speedLevel)
+    local speedCost = Config.GetDispenseSpeedUpgradeCost(speedLevel)
+    local instantBought = player:GetAttribute("InstantDispenseChanceUnlocked") == true
+
+    if not unlocked then
+        autoButton.Text = "AUTO DISPENSING: LOCKED (5 REBIRTHS)"
+        autoButton.BackgroundColor3 = Color3.fromRGB(75, 90, 85)
+        speedButton.Text = "SPEED UPGRADE: LOCKED"
+        instantButton.Text = "INSTANT CHANCE: LOCKED"
+    else
+        autoButton.Text = enabled and "AUTO DISPENSING: ON" or "AUTO DISPENSING: OFF"
+        autoButton.BackgroundColor3 = enabled
+            and Color3.fromRGB(35, 165, 100)
+            or Color3.fromRGB(85, 95, 115)
+
+        if speedCost then
+            speedButton.Text = string.format(
+                "SPEED %d/20  •  ƀ%s  •  %.2f–%.2fs",
+                speedLevel,
+                formatNumber(speedCost),
+                minInterval,
+                maxInterval
+            )
+            speedButton.BackgroundColor3 = money.Value >= speedCost
+                and Color3.fromRGB(65, 105, 175)
+                or Color3.fromRGB(70, 80, 100)
+        else
+            speedButton.Text = string.format("SPEED MAXED 20/20  •  %.2f–%.2fs",
+                minInterval, maxInterval)
+            speedButton.BackgroundColor3 = Color3.fromRGB(75, 105, 135)
+        end
+
+        if instantBought then
+            instantButton.Text = "INSTANT CHANCE: OWNED (5%)"
+            instantButton.BackgroundColor3 = Color3.fromRGB(65, 125, 105)
+        else
+            instantButton.Text = "INSTANT CHANCE 5%  •  ƀ500T"
+            instantButton.BackgroundColor3 =
+                money.Value >= Config.AutoDispensing.InstantDispenseChanceCost
+                and Color3.fromRGB(130, 90, 165)
+                or Color3.fromRGB(85, 75, 100)
+        end
+    end
+
     local nextRequirement = Config.GetRebirthRequirement(rebirths.Value + 1)
     if loaded and money.Value >= nextRequirement then
         rebirthButton.Text = "REBIRTH  •  READY!"
@@ -312,6 +384,11 @@ local function refresh()
         rebirthButton.Text = "REBIRTH  •  ƀ" .. formatNumber(nextRequirement)
         rebirthButton.BackgroundColor3 = Color3.fromRGB(80, 70, 125)
     end
+
+    autoButton.Active = loaded and unlocked
+    speedButton.Active = loaded and unlocked and speedCost ~= nil and money.Value >= speedCost
+    instantButton.Active = loaded and unlocked and not instantBought
+        and money.Value >= Config.AutoDispensing.InstantDispenseChanceCost
 
     buyButton.Active = loaded and money.Value >= Config.Coin.SpawnCost
     buyButton.AutoButtonColor = buyButton.Active
@@ -347,6 +424,21 @@ buyButton.Activated:Connect(function()
     end
 end)
 
+autoButton.Activated:Connect(function()
+    if player:GetAttribute("DataLoaded") == true
+        and player:GetAttribute("AutoDispensingUnlocked") == true then
+        autoToggleEvent:FireServer(player:GetAttribute("AutoDispensingEnabled") ~= true)
+    end
+end)
+
+speedButton.Activated:Connect(function()
+    if speedButton.Active then speedUpgradeEvent:FireServer() end
+end)
+
+instantButton.Activated:Connect(function()
+    if instantButton.Active then instantUpgradeEvent:FireServer() end
+end)
+
 rebirthButton.Activated:Connect(openRebirthConfirmation)
 cancelButton.Activated:Connect(function()
     confirmation.Visible = false
@@ -364,6 +456,10 @@ money.Changed:Connect(refresh)
 rebirths.Changed:Connect(refresh)
 player:GetAttributeChangedSignal("RebirthBoost"):Connect(refresh)
 player:GetAttributeChangedSignal("DataLoaded"):Connect(refresh)
+player:GetAttributeChangedSignal("AutoDispensingUnlocked"):Connect(refresh)
+player:GetAttributeChangedSignal("AutoDispensingEnabled"):Connect(refresh)
+player:GetAttributeChangedSignal("DispenseSpeedLevel"):Connect(refresh)
+player:GetAttributeChangedSignal("InstantDispenseChanceUnlocked"):Connect(refresh)
 
 refresh()
 print("Coin Bounce HUD loaded for " .. player.Name)
