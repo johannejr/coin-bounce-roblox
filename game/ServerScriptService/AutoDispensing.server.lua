@@ -7,6 +7,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local purchaseRequest = ServerScriptService:WaitForChild("RequestAutoCoinPurchase")
+local checkPermission = ServerScriptService:WaitForChild("CheckArenaPermission")
+local chargeUpgrade = ServerScriptService:WaitForChild("ChargeArenaUpgrade")
 
 local function getOrCreateRemote(name)
     local remote = ReplicatedStorage:FindFirstChild(name)
@@ -100,44 +102,50 @@ local function setEnabled(player, enabled)
     end)
 end
 
-toggleEvent.OnServerEvent:Connect(function(player, requestedState)
+local function resolveOwner(visitor, ownerUserId, permissionName)
+    ownerUserId = tonumber(ownerUserId) or visitor.UserId
+    local owner = Players:GetPlayerByUserId(ownerUserId)
+    if not owner or owner:GetAttribute("DataLoaded") ~= true then return nil end
+    local allowed = checkPermission:Invoke(visitor, ownerUserId, permissionName)
+    if not allowed then return nil end
+    return owner, ownerUserId
+end
+
+toggleEvent.OnServerEvent:Connect(function(visitor, requestedState, ownerUserId)
     if typeof(requestedState) ~= "boolean" then return end
-    setEnabled(player, requestedState)
+    local owner = resolveOwner(visitor, ownerUserId, "ToggleAutomation")
+    if not owner then return end
+    setEnabled(owner, requestedState)
 end)
 
-speedUpgradeEvent.OnServerEvent:Connect(function(player)
-    if player:GetAttribute("DataLoaded") ~= true
-        or player:GetAttribute("AutoDispensingUnlocked") ~= true then
-        return
-    end
+speedUpgradeEvent.OnServerEvent:Connect(function(visitor, ownerUserId)
+    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeBase")
+    if not owner or owner:GetAttribute("AutoDispensingUnlocked") ~= true then return end
 
     local level = math.clamp(
-        math.floor(tonumber(player:GetAttribute("DispenseSpeedLevel")) or 0),
+        math.floor(tonumber(owner:GetAttribute("DispenseSpeedLevel")) or 0),
         0,
         Config.AutoDispensing.MaximumSpeedLevel
     )
     local cost = Config.GetDispenseSpeedUpgradeCost(level)
-    local money = getMoney(player)
+    if not cost then return end
 
-    if not cost or not money or money.Value < cost then return end
-
-    money.Value -= cost
-    player:SetAttribute("DispenseSpeedLevel", level + 1)
+    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeBase", cost)
+    if not charged then return end
+    owner:SetAttribute("DispenseSpeedLevel", level + 1)
 end)
 
-instantUpgradeEvent.OnServerEvent:Connect(function(player)
-    if player:GetAttribute("DataLoaded") ~= true
-        or player:GetAttribute("AutoDispensingUnlocked") ~= true
-        or player:GetAttribute("InstantDispenseChanceUnlocked") == true then
+instantUpgradeEvent.OnServerEvent:Connect(function(visitor, ownerUserId)
+    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeBase")
+    if not owner or owner:GetAttribute("AutoDispensingUnlocked") ~= true
+        or owner:GetAttribute("InstantDispenseChanceUnlocked") == true then
         return
     end
 
-    local money = getMoney(player)
     local cost = Config.AutoDispensing.InstantDispenseChanceCost
-    if not money or money.Value < cost then return end
-
-    money.Value -= cost
-    player:SetAttribute("InstantDispenseChanceUnlocked", true)
+    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeBase", cost)
+    if not charged then return end
+    owner:SetAttribute("InstantDispenseChanceUnlocked", true)
 end)
 
 Players.PlayerAdded:Connect(function(player)
