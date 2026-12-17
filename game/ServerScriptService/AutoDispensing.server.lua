@@ -119,7 +119,7 @@ toggleEvent.OnServerEvent:Connect(function(visitor, requestedState, ownerUserId)
 end)
 
 speedUpgradeEvent.OnServerEvent:Connect(function(visitor, ownerUserId)
-    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeBase")
+    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeRebirth")
     if not owner or owner:GetAttribute("AutoDispensingUnlocked") ~= true then return end
 
     local level = math.clamp(
@@ -130,20 +130,20 @@ speedUpgradeEvent.OnServerEvent:Connect(function(visitor, ownerUserId)
     local cost = Config.GetDispenseSpeedUpgradeCost(level)
     if not cost then return end
 
-    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeBase", cost)
+    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeRebirth", cost)
     if not charged then return end
     owner:SetAttribute("DispenseSpeedLevel", level + 1)
 end)
 
 instantUpgradeEvent.OnServerEvent:Connect(function(visitor, ownerUserId)
-    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeBase")
+    local owner, resolvedOwnerId = resolveOwner(visitor, ownerUserId, "UpgradeRebirth")
     if not owner or owner:GetAttribute("AutoDispensingUnlocked") ~= true
         or owner:GetAttribute("InstantDispenseChanceUnlocked") == true then
         return
     end
 
     local cost = Config.AutoDispensing.InstantDispenseChanceCost
-    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeBase", cost)
+    local charged = chargeUpgrade:Invoke(visitor, resolvedOwnerId, "UpgradeRebirth", cost)
     if not charged then return end
     owner:SetAttribute("InstantDispenseChanceUnlocked", true)
 end)
