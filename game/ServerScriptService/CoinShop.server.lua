@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinFactory = require(ReplicatedStorage:WaitForChild("CoinFactory"))
@@ -21,6 +22,14 @@ end
 local buyCoinEvent = getOrCreateRemote("BuyCoinEvent")
 local purchaseFeedback = getOrCreateRemote("PurchaseFeedback")
 
+-- Internal server-only bridge used by AutoDispensing.server.lua.
+local autoPurchaseRequest = ServerScriptService:FindFirstChild("RequestAutoCoinPurchase")
+if not autoPurchaseRequest then
+    autoPurchaseRequest = Instance.new("BindableFunction")
+    autoPurchaseRequest.Name = "RequestAutoCoinPurchase"
+    autoPurchaseRequest.Parent = ServerScriptService
+end
+
 local MAX_QUEUE_SIZE = 20
 local SPAWN_CLEARANCE_X = 2.4
 local SPAWN_CLEARANCE_Z = 2.2
@@ -29,6 +38,7 @@ local arenaQueues = {}
 local padCooldowns = {}
 
 local function sendFeedback(player, status, source)
+    if source == "Auto" then return end
     if player and player.Parent == Players then
         purchaseFeedback:FireClient(player, status, source)
     end
@@ -89,31 +99,31 @@ local function processQueue(arena)
 end
 
 local function purchaseCoin(player, source)
-    source = source == "Pad" and "Pad" or "GUI"
+    source = source == "Pad" and "Pad" or (source == "Auto" and "Auto" or "GUI")
 
     if player:GetAttribute("DataLoaded") ~= true then
         sendFeedback(player, "failed", source)
-        return
+        return false, "not_ready"
     end
 
     local arenas = Workspace:FindFirstChild("PlayerArenas")
     local arena = arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
     if not arena or arena:GetAttribute("OwnerUserId") ~= player.UserId then
         sendFeedback(player, "failed", source)
-        return
+        return false, "no_arena"
     end
 
     local money = player:FindFirstChild("leaderstats")
         and player.leaderstats:FindFirstChild("Money")
     if not money or money.Value < Config.Coin.SpawnCost then
         sendFeedback(player, "failed", source)
-        return
+        return false, "insufficient_funds"
     end
 
     local state = arenaQueues[arena]
     if not state or #state.pending >= MAX_QUEUE_SIZE then
         sendFeedback(player, "failed", source)
-        return
+        return false, "queue_full"
     end
 
     local dispenser = arena:FindFirstChild("Conveyor")
@@ -121,7 +131,7 @@ local function purchaseCoin(player, source)
     local spawnPoint = dispenser and dispenser:FindFirstChild("CoinSpawnPoint")
     if not spawnPoint then
         sendFeedback(player, "failed", source)
-        return
+        return false, "not_ready"
     end
 
     -- If the dispenser is clear and no one is waiting, spawn immediately.
@@ -130,10 +140,11 @@ local function purchaseCoin(player, source)
         if coin then
             money.Value -= Config.Coin.SpawnCost
             sendFeedback(player, "success", source)
+            return true, "spawned"
         else
             sendFeedback(player, "failed", source)
+            return false, "spawn_failed"
         end
-        return
     end
 
     -- Otherwise accept the purchase into the queue and charge immediately.
@@ -145,6 +156,15 @@ local function purchaseCoin(player, source)
     })
     sendFeedback(player, "queued", source)
     task.spawn(processQueue, arena)
+    return true, "queued"
+end
+
+autoPurchaseRequest.OnInvoke = function(player)
+    if typeof(player) ~= "Instance" or not player:IsA("Player")
+        or player.Parent ~= Players then
+        return false, "invalid_player"
+    end
+    return purchaseCoin(player, "Auto")
 end
 
 local function setupArena(arena)
