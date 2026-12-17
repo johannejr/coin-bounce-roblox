@@ -311,9 +311,20 @@ Players.PlayerRemoving:Connect(function(player)
             padCooldowns[key] = nil
         end
     end
+
     local arenasFolder = Workspace:FindFirstChild("PlayerArenas")
     local arena = arenasFolder and arenasFolder:FindFirstChild("Arena_" .. player.UserId)
-    if arena then arenaQueues[arena] = nil end
+    local state = arena and arenaQueues[arena]
+    if state then
+        -- Pending visitor purchases are refunded if the arena owner leaves
+        -- before their queued coins can be spawned.
+        for _, request in ipairs(state.pending) do
+            refundPurchase(request)
+            sendFeedback(request.player, "failed", request.source)
+        end
+        state.pending = {}
+        arenaQueues[arena] = nil
+    end
 end)
 
 print("Per-arena coin shops, visitor permissions, and shared-cost queues are ready.")
