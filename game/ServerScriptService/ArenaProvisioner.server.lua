@@ -58,6 +58,37 @@ local function placeCharacter(player, character)
     end
 end
 
+local function applyOwnerIdentity(player, arena)
+    local sign = arena:FindFirstChild("OwnerNameSign")
+    local surface = sign and sign:FindFirstChild("OwnerNameSurface")
+    local nameLabel = surface and surface:FindFirstChild("OwnerNameLabel")
+    if nameLabel then
+        nameLabel.Text = "@" .. player.Name
+    end
+
+    local avatarPlate = arena:FindFirstChild("OwnerAvatarPlate")
+    local avatarSurface = avatarPlate and avatarPlate:FindFirstChild("OwnerAvatarSurface")
+    local avatarImage = avatarSurface and avatarSurface:FindFirstChild("AvatarImage")
+    if not avatarImage then return end
+
+    task.spawn(function()
+        local success, imageUrl = pcall(function()
+            local content, _isReady = Players:GetUserThumbnailAsync(
+                player.UserId,
+                Enum.ThumbnailType.HeadShot,
+                Enum.ThumbnailSize.Size420x420
+            )
+            return content
+        end)
+
+        if success and avatarImage.Parent and arena.Parent then
+            avatarImage.Image = imageUrl
+        elseif not success then
+            warn("Could not load owner avatar for " .. player.Name .. ": " .. tostring(imageUrl))
+        end
+    end)
+end
+
 local function createArena(player)
     if playerArenas[player] then
         return playerArenas[player]
@@ -70,6 +101,7 @@ local function createArena(player)
     arena:SetAttribute("OwnerName", player.Name)
     arena.Parent = arenasFolder
     arena:PivotTo(getArenaCFrame(nextSlot))
+    applyOwnerIdentity(player, arena)
 
     local coins = Instance.new("Folder")
     coins.Name = "Coins"
