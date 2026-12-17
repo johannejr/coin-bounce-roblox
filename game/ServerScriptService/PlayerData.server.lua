@@ -80,16 +80,22 @@ local function loadPlayer(player)
         )
         player:SetAttribute(
             "DispenseSpeedLevel",
-            math.max(0, math.floor(tonumber(savedData.DispenseSpeedLevel) or 0))
+            math.clamp(math.floor(tonumber(savedData.DispenseSpeedLevel) or 0), 0,
+                Config.AutoDispensing.MaximumSpeedLevel)
         )
+        player:SetAttribute("InstantDispenseChanceUnlocked",
+            savedData.InstantDispenseChanceUnlocked == true)
     else
         player:SetAttribute(
             "AutoDispensingUnlocked",
             rebirths.Value >= Config.Rebirth.AutoDispensingUnlock
         )
         player:SetAttribute("DispenseSpeedLevel", 0)
+        player:SetAttribute("InstantDispenseChanceUnlocked", false)
     end
 
+    -- Auto Dispensing always starts OFF after joining; the permanent upgrades remain saved.
+    player:SetAttribute("AutoDispensingEnabled", false)
     player:SetAttribute("RebirthBoost", Config.GetRebirthBoost(rebirths.Value))
     player:SetAttribute("DataLoaded", true)
 
@@ -109,10 +115,13 @@ local function savePlayer(player)
         Money = money.Value,
         Rebirths = rebirths.Value,
         AutoDispensingUnlocked = player:GetAttribute("AutoDispensingUnlocked") == true,
-        DispenseSpeedLevel = math.max(
+        DispenseSpeedLevel = math.clamp(
+            math.floor(tonumber(player:GetAttribute("DispenseSpeedLevel")) or 0),
             0,
-            math.floor(tonumber(player:GetAttribute("DispenseSpeedLevel")) or 0)
+            Config.AutoDispensing.MaximumSpeedLevel
         ),
+        InstantDispenseChanceUnlocked =
+            player:GetAttribute("InstantDispenseChanceUnlocked") == true,
     }
 
     local key = "Player_" .. player.UserId
