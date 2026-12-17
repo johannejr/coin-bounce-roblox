@@ -26,6 +26,7 @@ local DEFAULTS = {
 local permissionCache = {}
 local loadedOwners = {}
 local savingOwners = {}
+local saveAgain = {}
 local lastGateTouch = {}
 
 local function remote(className, name)
@@ -67,18 +68,34 @@ local function loadOwner(ownerUserId)
 end
 
 local function saveOwner(ownerUserId)
-    if not loadedOwners[ownerUserId] or savingOwners[ownerUserId] then return end
-    savingOwners[ownerUserId] = true
-    local snapshot = permissionCache[ownerUserId] or {}
-    local success, err = pcall(function()
-        permissionStore:UpdateAsync("Owner_" .. ownerUserId, function()
-            return snapshot
-        end)
-    end)
-    savingOwners[ownerUserId] = nil
-    if not success then
-        warn("Arena permissions failed to save for " .. ownerUserId .. ": " .. tostring(err))
+    if not loadedOwners[ownerUserId] then return end
+    if savingOwners[ownerUserId] then
+        saveAgain[ownerUserId] = true
+        return
     end
+
+    savingOwners[ownerUserId] = true
+    repeat
+        saveAgain[ownerUserId] = nil
+        local snapshot = {}
+        for userId, entry in pairs(permissionCache[ownerUserId] or {}) do
+            if type(entry) == "table" then
+                snapshot[userId] = table.clone(entry)
+            end
+        end
+
+        local success, err = pcall(function()
+            permissionStore:UpdateAsync("Owner_" .. ownerUserId, function()
+                return snapshot
+            end)
+        end)
+        if not success then
+            warn("Arena permissions failed to save for " .. ownerUserId .. ": " .. tostring(err))
+            break
+        end
+    until not saveAgain[ownerUserId]
+
+    savingOwners[ownerUserId] = nil
 end
 
 local function getOwnerData(ownerUserId)
