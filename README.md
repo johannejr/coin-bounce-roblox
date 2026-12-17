@@ -27,6 +27,9 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes a mobile-friendly coin purchase button and a rebirth confirmation panel.
 - **Purchase feedback** — shows green success, red failure, or amber queued messages above the GUI purchase button or the player's physical purchase pad. Queued purchases receive a success message when their coin is eventually spawned.
+- **Auto Dispensing** — unlocks at 5 rebirths, can be toggled on/off, and automatically purchases coins through the same per-player queue. It stops when the player cannot afford the next coin.
+- **Dispensing-speed upgrades** — 20 levels with a curved progression from 6–7 seconds down to 0.5–1.5 seconds. The interval is random within the current level's range.
+- **Instant Dispense Chance** — a one-time ƀ500T upgrade giving a 5% chance to dispense one extra coin immediately after a normal automatic purchase.
 
 > **Testing note:** These systems have been written to the repository, but their behaviour and physical interactions still need to be verified in Roblox Studio. DataStore testing requires a published experience and Studio API access enabled.
 
@@ -80,7 +83,8 @@ It currently stores:
 | `Money` | Current Bouncee Bucks balance |
 | `Rebirths` | Rebirth count |
 | `AutoDispensingUnlocked` | Whether the permanent unlock has been earned |
-| `DispenseSpeedLevel` | Current dispensing-speed upgrade level |
+| `DispenseSpeedLevel` | Current dispensing-speed upgrade level (0–20) |
+| `InstantDispenseChanceUnlocked` | Whether the permanent 5% instant-extra-coin upgrade is owned |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -102,8 +106,8 @@ The arena clones are arranged around the centre in circular rings. This is an in
 
 1. **Studio validation** — test arena provisioning, character placement, spawning, conveyor movement, chute alignment, coin physics, payout pistons, merging, and DataStore persistence.
 2. **Multiplayer isolation** — verify that purchases, payouts, merging, and rebirths cannot affect another player's arena.
-3. **Player interfaces** — basic balance/purchase/rebirth HUD is in place; add purchase feedback, upgrade controls, Auto Dispensing toggle, and settings.
-4. **Progression** — finish Auto Dispensing and dispensing/conveyor speed upgrades.
+3. **Player interfaces** — balance, purchase, rebirth, Auto Dispensing toggle, and dispensing upgrade controls are in the HUD.
+4. **Progression** — tune Auto Dispensing and dispensing/conveyor speed upgrades after Studio testing.
 5. **Central hub** — add the coin fountain, paths, and global leaderboards.
 6. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
 
@@ -121,6 +125,7 @@ game/
     ChuteBuilder.server.lua
     CoinMerge.server.lua
     CoinPhysics.server.lua
+    AutoDispensing.server.lua
     CoinShop.server.lua
     CoinSpawner.server.lua
     ConveyorBuilder.server.lua
