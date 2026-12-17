@@ -36,7 +36,58 @@ local Config = {
         BonusExponent = 0.7,
         AutoDispensingUnlock = 5,
     },
+
+    AutoDispensing = {
+        BaseMinInterval = 6,
+        BaseMaxInterval = 7,
+        MinimumMinInterval = 0.5,
+        MinimumMaxInterval = 1.5,
+        MaximumSpeedLevel = 20,
+        FirstSpeedUpgradeCost = 50000000,
+        InstantDispenseChanceCost = 500000000000000,
+        InstantDispenseChance = 0.05,
+    },
 }
+
+-- Returns the cost of the next Auto Dispensing speed upgrade.
+-- The first five upgrades use a 1.5x multiplier. From upgrade 6 onward,
+-- the multiplier increases by 0.05 with each successive upgrade.
+function Config.GetDispenseSpeedUpgradeCost(currentLevel)
+    local level = math.max(0, math.floor(tonumber(currentLevel) or 0))
+    local nextLevel = level + 1
+    if nextLevel > Config.AutoDispensing.MaximumSpeedLevel then
+        return nil
+    end
+
+    local cost = Config.AutoDispensing.FirstSpeedUpgradeCost
+    for upgradeNumber = 2, nextLevel do
+        local multiplier = upgradeNumber <= 5
+            and 1.5
+            or (1.5 + 0.05 * (upgradeNumber - 5))
+        cost *= multiplier
+    end
+
+    return math.floor(cost)
+end
+
+-- Returns the random waiting interval for the current speed level.
+-- Level 1 is exactly 5.5-6.5 seconds; level 20 reaches 0.5-1.5 seconds.
+-- The curved progression is calculated to meet both endpoints exactly.
+function Config.GetDispenseInterval(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.AutoDispensing.MaximumSpeedLevel)
+
+    if level == 0 then
+        return Config.AutoDispensing.BaseMinInterval,
+            Config.AutoDispensing.BaseMaxInterval
+    end
+
+    local exponent = math.log(10 / 11) / math.log(0.95)
+    local remaining = 1 - (level / Config.AutoDispensing.MaximumSpeedLevel)
+    local offset = 5.5 * (remaining ^ exponent)
+    local minimum = Config.AutoDispensing.MinimumMinInterval + offset
+    return minimum, minimum + 1
+end
 
 -- Returns the Money required for a given rebirth number.
 -- The four phases meet with matching values and growth rates.
