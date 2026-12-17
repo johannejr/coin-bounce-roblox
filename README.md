@@ -14,7 +14,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Arena ownership and entrance identity** — each arena records its owner's UserId and name, has a rectangular front entrance, displays the owner's @username above it, and shows the owner's Roblox headshot beside it.
 - **Persistent arena permissions** — owners open a permission manager from a physical entrance prompt and independently grant Enter, base upgrades, rebirth upgrades, Rebirth, and Toggle Automation permissions to individual UserIds.
 - **Visitor entry checks** — visitors without Enter permission are redirected outside the entrance zone.
-- **Upgrade cost sharing** — for supported upgrades purchased by a visitor, the visitor pays 1% and the arena owner pays 99%; both balances are checked before charging.
+- **Upgrade permissions and cost sharing** — Buy Coins and Conveyor Speed use `UpgradeBase`; Auto Dispensing Speed and Instant Dispense Chance use `UpgradeRebirth`. Permitted visitors buying coins pay 1% while the arena owner pays 99%; both balances are checked before charging.
 - **Separate coin folders** — each player's coins are stored inside that player's arena.
 - **Player spawning** — players are moved to the spawn point inside their own arena.
 - **Coin creation and appearance** — coins are created with tier-based sizing and metallic colours.
@@ -25,7 +25,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Conveyor** — each arena has its own belt and guide rails, with independent coin movement.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
-- **Coin shop logic** — supports purchase requests from a screen-button RemoteEvent and the player's own physical purchase pad.
+- **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
 - **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes a mobile-friendly coin purchase button and a rebirth confirmation panel.
