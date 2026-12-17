@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local ServerScriptService = game:GetService("ServerScriptService")
+local checkPermission = ServerScriptService:WaitForChild("CheckArenaPermission")
 
 local rebirthRequest = ReplicatedStorage:FindFirstChild("RebirthRequest")
 if not rebirthRequest then
@@ -44,8 +46,12 @@ end
 Players.PlayerAdded:Connect(setupPlayer)
 for _, player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
 
-local function performRebirth(player)
-    if player:GetAttribute("DataLoaded") ~= true or rebirthInProgress[player] then return end
+local function performRebirth(visitor, ownerUserId)
+    ownerUserId = tonumber(ownerUserId) or visitor.UserId
+    local player = Players:GetPlayerByUserId(ownerUserId)
+    if not player or player:GetAttribute("DataLoaded") ~= true then return end
+    if not checkPermission:Invoke(visitor, ownerUserId, "Rebirth") then return end
+    if rebirthInProgress[player] then return end
     rebirthInProgress[player] = true
 
     local leaderstats = player:FindFirstChild("leaderstats")
