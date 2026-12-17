@@ -12,6 +12,9 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 
 - **Per-player arena provisioning** — the completed arena template is cloned for each player and placed around the hub area in expandable circular rings.
 - **Arena ownership and entrance identity** — each arena records its owner's UserId and name, has a rectangular front entrance, displays the owner's @username above it, and shows the owner's Roblox headshot beside it.
+- **Persistent arena permissions** — owners open a permission manager from a physical entrance prompt and independently grant Enter, base upgrades, rebirth upgrades, Rebirth, and Toggle Automation permissions to individual UserIds.
+- **Visitor entry checks** — visitors without Enter permission are redirected outside the entrance zone.
+- **Upgrade cost sharing** — for supported upgrades purchased by a visitor, the visitor pays 1% and the arena owner pays 99%; both balances are checked before charging.
 - **Separate coin folders** — each player's coins are stored inside that player's arena.
 - **Player spawning** — players are moved to the spawn point inside their own arena.
 - **Coin creation and appearance** — coins are created with tier-based sizing and metallic colours.
@@ -74,7 +77,7 @@ Buy more coins or rebirth
 
 ## Player data
 
-The server-side data system uses the Roblox DataStore named `CoinBounce_PlayerData_v1`.
+Player progression uses the Roblox DataStore `CoinBounce_PlayerData_v1`. Arena permissions are stored separately in `CoinBounce_ArenaPermissions_v1`, keyed by arena owner UserId.
 
 It currently stores:
 
