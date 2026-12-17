@@ -1,5 +1,5 @@
 -- CoinShop.server.lua
--- Per-player purchases, queue processing, and purchase feedback.
+-- Per-arena coin purchases, visitor permissions, shared costs, queues, and feedback.
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
@@ -8,21 +8,22 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local CoinFactory = require(ReplicatedStorage:WaitForChild("CoinFactory"))
+local checkPermission = ServerScriptService:WaitForChild("CheckArenaPermission")
+local chargeUpgrade = ServerScriptService:WaitForChild("ChargeArenaUpgrade")
 
 local function getOrCreateRemote(name)
-    local remote = ReplicatedStorage:FindFirstChild(name)
-    if not remote then
-        remote = Instance.new("RemoteEvent")
-        remote.Name = name
-        remote.Parent = ReplicatedStorage
+    local item = ReplicatedStorage:FindFirstChild(name)
+    if not item then
+        item = Instance.new("RemoteEvent")
+        item.Name = name
+        item.Parent = ReplicatedStorage
     end
-    return remote
+    return item
 end
 
 local buyCoinEvent = getOrCreateRemote("BuyCoinEvent")
 local purchaseFeedback = getOrCreateRemote("PurchaseFeedback")
 
--- Internal server-only bridge used by AutoDispensing.server.lua.
 local autoPurchaseRequest = ServerScriptService:FindFirstChild("RequestAutoCoinPurchase")
 if not autoPurchaseRequest then
     autoPurchaseRequest = Instance.new("BindableFunction")
@@ -44,6 +45,36 @@ local function sendFeedback(player, status, source)
     end
 end
 
+local function getMoney(player)
+    local stats = player and player:FindFirstChild("leaderstats")
+    return stats and stats:FindFirstChild("Money")
+end
+
+local function isPlayerInsideArena(player, arena)
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+
+    local boxCFrame, boxSize = arena:GetBoundingBox()
+    local point = boxCFrame:PointToObjectSpace(root.Position)
+    local half = boxSize / 2
+    return math.abs(point.X) <= half.X + 3
+        and math.abs(point.Y) <= half.Y + 5
+        and math.abs(point.Z) <= half.Z + 3
+end
+
+local function findArenaForPlayer(player)
+    local arenas = Workspace:FindFirstChild("PlayerArenas")
+    if not arenas then return nil end
+
+    for _, arena in ipairs(arenas:GetChildren()) do
+        if arena:IsA("Model") and isPlayerInsideArena(player, arena) then
+            return arena
+        end
+    end
+    return nil
+end
+
 local function isDispenserClear(arena, spawnPoint)
     local coins = arena:FindFirstChild("Coins")
     if not coins then return false end
@@ -61,6 +92,25 @@ local function isDispenserClear(arena, spawnPoint)
     return true
 end
 
+local function refundPurchase(request)
+    local owner = Players:GetPlayerByUserId(request.ownerUserId)
+    local buyer = request.player
+    local cost = Config.Coin.SpawnCost
+
+    if buyer == owner then
+        local money = getMoney(buyer)
+        if money then money.Value += cost end
+        return
+    end
+
+    local visitorShare = math.ceil(cost * 0.01)
+    local ownerShare = cost - visitorShare
+    local visitorMoney = getMoney(buyer)
+    local ownerMoney = getMoney(owner)
+    if visitorMoney then visitorMoney.Value += visitorShare end
+    if ownerMoney then ownerMoney.Value += ownerShare end
+end
+
 local function processQueue(arena)
     local state = arenaQueues[arena]
     if not state or state.processing then return end
@@ -70,24 +120,23 @@ local function processQueue(arena)
         local dispenser = arena:FindFirstChild("Conveyor")
             and arena.Conveyor:FindFirstChild("Dispenser")
         local spawnPoint = dispenser and dispenser:FindFirstChild("CoinSpawnPoint")
-        if not spawnPoint then break end
-
-        if isDispenserClear(arena, spawnPoint) then
+        if not spawnPoint then
             local request = table.remove(state.pending, 1)
-            if request.userId == arena:GetAttribute("OwnerUserId") then
-                local coin = CoinFactory.Create(request.userId, spawnPoint.Position, arena)
+            refundPurchase(request)
+            sendFeedback(request.player, "failed", request.source)
+        elseif isDispenserClear(arena, spawnPoint) then
+            local request = table.remove(state.pending, 1)
+            local ownerUserId = arena:GetAttribute("OwnerUserId")
+            if ownerUserId == request.ownerUserId then
+                local coin = CoinFactory.Create(ownerUserId, spawnPoint.Position, arena)
                 if coin then
                     sendFeedback(request.player, "success", request.source)
                 else
-                    local money = request.player:FindFirstChild("leaderstats")
-                        and request.player.leaderstats:FindFirstChild("Money")
-                    if money then money.Value += Config.Coin.SpawnCost end
+                    refundPurchase(request)
                     sendFeedback(request.player, "failed", request.source)
                 end
             else
-                local money = request.player:FindFirstChild("leaderstats")
-                    and request.player.leaderstats:FindFirstChild("Money")
-                if money then money.Value += Config.Coin.SpawnCost end
+                refundPurchase(request)
                 sendFeedback(request.player, "failed", request.source)
             end
         else
@@ -98,7 +147,7 @@ local function processQueue(arena)
     state.processing = false
 end
 
-local function purchaseCoin(player, source)
+local function purchaseCoin(player, source, requestedOwnerUserId)
     source = source == "Pad" and "Pad" or (source == "Auto" and "Auto" or "GUI")
 
     if player:GetAttribute("DataLoaded") ~= true then
@@ -107,17 +156,38 @@ local function purchaseCoin(player, source)
     end
 
     local arenas = Workspace:FindFirstChild("PlayerArenas")
-    local arena = arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
-    if not arena or arena:GetAttribute("OwnerUserId") ~= player.UserId then
+    local arena
+    if requestedOwnerUserId ~= nil then
+        local ownerUserId = tonumber(requestedOwnerUserId)
+        if not ownerUserId or ownerUserId % 1 ~= 0 then
+            sendFeedback(player, "failed", source)
+            return false, "invalid_arena"
+        end
+        arena = arenas and arenas:FindFirstChild("Arena_" .. ownerUserId)
+    elseif source == "Auto" then
+        arena = arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
+    else
+        arena = findArenaForPlayer(player)
+        if not arena then
+            arena = arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
+        end
+    end
+
+    local ownerUserId = arena and tonumber(arena:GetAttribute("OwnerUserId"))
+    local owner = ownerUserId and Players:GetPlayerByUserId(ownerUserId)
+    if not arena or not owner or owner:GetAttribute("DataLoaded") ~= true then
         sendFeedback(player, "failed", source)
         return false, "no_arena"
     end
 
-    local money = player:FindFirstChild("leaderstats")
-        and player.leaderstats:FindFirstChild("Money")
-    if not money or money.Value < Config.Coin.SpawnCost then
+    if player ~= owner and not isPlayerInsideArena(player, arena) then
         sendFeedback(player, "failed", source)
-        return false, "insufficient_funds"
+        return false, "not_in_arena"
+    end
+
+    if not checkPermission:Invoke(player, ownerUserId, "UpgradeBase") then
+        sendFeedback(player, "failed", source)
+        return false, "no_permission"
     end
 
     local state = arenaQueues[arena]
@@ -134,26 +204,35 @@ local function purchaseCoin(player, source)
         return false, "not_ready"
     end
 
-    -- If the dispenser is clear and no one is waiting, spawn immediately.
-    if #state.pending == 0 and not state.processing and isDispenserClear(arena, spawnPoint) then
-        local coin = CoinFactory.Create(player.UserId, spawnPoint.Position, arena)
-        if coin then
-            money.Value -= Config.Coin.SpawnCost
-            sendFeedback(player, "success", source)
-            return true, "spawned"
-        else
-            sendFeedback(player, "failed", source)
-            return false, "spawn_failed"
-        end
+    local charged, chargeReason = chargeUpgrade:Invoke(
+        player, ownerUserId, "UpgradeBase", Config.Coin.SpawnCost
+    )
+    if not charged then
+        sendFeedback(player, "failed", source)
+        return false, chargeReason or "insufficient_funds"
     end
 
-    -- Otherwise accept the purchase into the queue and charge immediately.
-    money.Value -= Config.Coin.SpawnCost
-    table.insert(state.pending, {
-        userId = player.UserId,
+    local request = {
         player = player,
+        buyerUserId = player.UserId,
+        ownerUserId = ownerUserId,
         source = source,
-    })
+    }
+
+    if #state.pending == 0 and not state.processing
+        and isDispenserClear(arena, spawnPoint) then
+        local coin = CoinFactory.Create(ownerUserId, spawnPoint.Position, arena)
+        if coin then
+            sendFeedback(player, "success", source)
+            return true, "spawned"
+        end
+
+        refundPurchase(request)
+        sendFeedback(player, "failed", source)
+        return false, "spawn_failed"
+    end
+
+    table.insert(state.pending, request)
     sendFeedback(player, "queued", source)
     task.spawn(processQueue, arena)
     return true, "queued"
@@ -164,7 +243,7 @@ autoPurchaseRequest.OnInvoke = function(player)
         or player.Parent ~= Players then
         return false, "invalid_player"
     end
-    return purchaseCoin(player, "Auto")
+    return purchaseCoin(player, "Auto", player.UserId)
 end
 
 local function setupArena(arena)
@@ -206,12 +285,13 @@ local function setupArena(arena)
     pad.Touched:Connect(function(hit)
         local character = hit:FindFirstAncestorOfClass("Model")
         local player = character and Players:GetPlayerFromCharacter(character)
-        if not player or player.UserId ~= arena:GetAttribute("OwnerUserId") then return end
+        if not player then return end
 
         local now = os.clock()
-        if now - (padCooldowns[player] or 0) < 1 then return end
-        padCooldowns[player] = now
-        purchaseCoin(player, "Pad")
+        local cooldownKey = tostring(player.UserId) .. ":" .. tostring(arena:GetAttribute("OwnerUserId"))
+        if now - (padCooldowns[cooldownKey] or 0) < 1 then return end
+        padCooldowns[cooldownKey] = now
+        purchaseCoin(player, "Pad", arena:GetAttribute("OwnerUserId"))
     end)
 end
 
@@ -221,15 +301,19 @@ arenas.ChildAdded:Connect(function(arena)
 end)
 for _, arena in ipairs(arenas:GetChildren()) do task.spawn(setupArena, arena) end
 
-buyCoinEvent.OnServerEvent:Connect(function(player)
-    purchaseCoin(player, "GUI")
+buyCoinEvent.OnServerEvent:Connect(function(player, ownerUserId)
+    purchaseCoin(player, "GUI", ownerUserId)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
-    padCooldowns[player] = nil
+    for key in pairs(padCooldowns) do
+        if string.find(key, tostring(player.UserId), 1, true) then
+            padCooldowns[key] = nil
+        end
+    end
     local arenasFolder = Workspace:FindFirstChild("PlayerArenas")
     local arena = arenasFolder and arenasFolder:FindFirstChild("Arena_" .. player.UserId)
     if arena then arenaQueues[arena] = nil end
 end)
 
-print("Per-player coin shops, queues, and purchase feedback are ready.")
+print("Per-arena coin shops, visitor permissions, and shared-cost queues are ready.")
