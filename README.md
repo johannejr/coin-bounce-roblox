@@ -23,11 +23,12 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Payout zones** — each arena has its own payout detectors and physical payout pads.
 - **Payout pistons** — when a coin settles on a payout pad, only the pad or pads touching it retract and snap forward to relaunch it.
 - **Conveyor** — each arena has its own belt and guide rails, with independent coin movement.
+- **Shared Conveyor Speed upgrades** — a separate shared stat starts at 5 studs/s, adds 1 stud/s per purchase, and caps at 38 studs/s (33 upgrades). The first upgrade costs ƀ100,000; each next cost is multiplied by 1.8. The upgrade uses `UpgradeBase`, supports the existing visitor 1% / owner 99% cost split, and applies the same speed to all belt parts in an arena.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
 - **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
-- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, and dispensing-speed upgrade level.
+- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, dispensing-speed upgrade level, and shared Conveyor Speed upgrade level.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes a mobile-friendly coin purchase button and a rebirth confirmation panel.
 - **Purchase feedback** — shows green success, red failure, or amber queued messages above the GUI purchase button or the player's physical purchase pad. Queued purchases receive a success message when their coin is eventually spawned.
 - **Auto Dispensing** — unlocks at 5 rebirths, can be toggled on/off, and automatically purchases coins through the same per-player queue. It stops when the player cannot afford the next coin.
@@ -88,6 +89,7 @@ It currently stores:
 | `AutoDispensingUnlocked` | Whether the permanent unlock has been earned |
 | `DispenseSpeedLevel` | Current dispensing-speed upgrade level (0–20) |
 | `InstantDispenseChanceUnlocked` | Whether the permanent 5% instant-extra-coin upgrade is owned |
+| `ConveyorSpeedLevel` | Shared Conveyor Speed upgrade level (0–33) |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -134,6 +136,7 @@ game/
     CoinSpawner.server.lua
     ConveyorBuilder.server.lua
     ConveyorMotion.server.lua
+    ConveyorSpeedUpgrade.server.lua
     DispenserBuilder.server.lua
     PayoutSystem.server.lua
     PlayerData.server.lua
