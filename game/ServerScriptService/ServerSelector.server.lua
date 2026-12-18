@@ -50,8 +50,8 @@ local function publishServer()
 
     local ok, err = pcall(function()
         serverMap:UpdateAsync(game.JobId, function()
-            return record
-        end, RECORD_TTL_SECONDS, count)
+            return record, count
+        end, RECORD_TTL_SECONDS)
     end)
 
     if not ok then
@@ -69,11 +69,30 @@ local function removeServer()
 end
 
 getServers.OnServerInvoke = function(player)
-    local ok, entries = pcall(function()
-        return serverMap:GetRangeAsync(Enum.SortDirection.Ascending, MAX_LISTED_SERVERS)
+    local entries = {}
+    local lowerBound = nil
+    local ok, readError = pcall(function()
+        while true do
+            local page = serverMap:GetRangeAsync(
+                Enum.SortDirection.Ascending, MAX_LISTED_SERVERS, lowerBound
+            )
+            for _, entry in ipairs(page) do
+                table.insert(entries, entry)
+            end
+
+            if #page < MAX_LISTED_SERVERS then
+                break
+            end
+
+            local lastEntry = page[#page]
+            lowerBound = {
+                key = lastEntry.key,
+                sortKey = lastEntry.sortKey,
+            }
+        end
     end)
     if not ok then
-        warn("Server Selector could not read the server list: " .. tostring(entries))
+        warn("Server Selector could not read the server list: " .. tostring(readError))
         return {}
     end
 
