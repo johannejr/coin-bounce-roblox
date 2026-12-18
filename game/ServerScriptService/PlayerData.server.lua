@@ -123,7 +123,7 @@ local function loadPlayer(player)
         player:SetAttribute("Major3Owned", false)
         player:SetAttribute("Major3MinorLevel", 0)
         player:SetAttribute("Major4Owned", false)
-        player:SetAttribute("Major4MinorLevel", 0)
+        player:SetAttribute("Major4MinorLevel", 0)\n        player:SetAttribute("ArenaExpansionLevel", 0)
     end
 
     local conveyorSpeedLevel = math.clamp(
