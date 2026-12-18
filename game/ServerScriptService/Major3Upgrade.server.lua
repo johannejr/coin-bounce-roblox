@@ -59,9 +59,27 @@ local function applyCapacity(arena, owner)
     local width = Config.Conveyor.Width + level * Config.Major3.WidthPerMinor
     local railZ = width / 2 + Config.Conveyor.RailThickness / 2
     local lane2Z = width + Config.Major3.LaneGap
+
+    -- Keep the two widened lanes centred inside the arena's 14.4-stud depth.
+    -- The marker preserves the original centre so repeated upgrades never drift.
+    local centerMarker = folder:FindFirstChild("Major3LaneCenter")
+    if not centerMarker then
+        centerMarker = Instance.new("Part")
+        centerMarker.Name = "Major3LaneCenter"
+        centerMarker.Size = Vector3.new(0.1, 0.1, 0.1)
+        centerMarker.Anchored = true
+        centerMarker.CanCollide = false
+        centerMarker.CanTouch = false
+        centerMarker.CanQuery = false
+        centerMarker.Transparency = 1
+        centerMarker.CFrame = belt1.CFrame
+        centerMarker.Parent = folder
+    end
+
     belt1.Size = Vector3.new(belt1.Size.X, belt1.Size.Y, width)
     belt2.Size = Vector3.new(belt2.Size.X, belt2.Size.Y, width)
-    belt2.CFrame = belt1.CFrame * CFrame.new(0, 0, lane2Z)
+    belt1.CFrame = centerMarker.CFrame * CFrame.new(0, 0, -lane2Z / 2)
+    belt2.CFrame = centerMarker.CFrame * CFrame.new(0, 0, lane2Z / 2)
 
     local function rails(belt, suffix)
         local y = Config.Conveyor.Thickness / 2 + Config.Conveyor.RailHeight / 2
