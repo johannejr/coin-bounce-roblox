@@ -173,10 +173,13 @@ local function findSegment(coin, segments)
 
     for _, zone in ipairs(segments) do
         local length = zone:GetAttribute("SegmentLength") or zone.Size.X
+        local arena = zone:FindFirstAncestorOfClass("Model")
+        local expansionScale = arena
+            and (tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1) or 1
         local localPosition = zone.CFrame:PointToObjectSpace(coin.Position)
-        local inside = math.abs(localPosition.X) <= length / 2 + 0.75
-            and math.abs(localPosition.Y) <= WALL_HEIGHT / 2 + 1.1
-            and math.abs(localPosition.Z) <= CHUTE_WIDTH / 2 + 0.8
+        local inside = math.abs(localPosition.X) <= length / 2 + 0.75 * expansionScale
+            and math.abs(localPosition.Y) <= WALL_HEIGHT / 2 * expansionScale + 1.1 * expansionScale
+            and math.abs(localPosition.Z) <= CHUTE_WIDTH / 2 * expansionScale + 0.8 * expansionScale
 
         if inside and localPosition.Magnitude < bestDistance then
             bestDistance = localPosition.Magnitude
@@ -202,9 +205,10 @@ RunService.Heartbeat:Connect(function()
             for _, coin in ipairs(coins:GetChildren()) do
                 if coin:IsA("BasePart") and coin.Name == "Coin" and not coin.Anchored then
                     local localPosition = arenaPivot:PointToObjectSpace(coin.Position)
-                    local insideOpening = localPosition.Y < EXIT_OPENING_Y
-                        and math.abs(localPosition.X) <= EXIT_HALF_WIDTH
-                        and math.abs(localPosition.Z) <= ARENA_HALF_DEPTH
+                    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+                    local insideOpening = localPosition.Y < EXIT_OPENING_Y * expansionScale
+                        and math.abs(localPosition.X) <= EXIT_HALF_WIDTH * expansionScale
+                        and math.abs(localPosition.Z) <= ARENA_HALF_DEPTH * expansionScale
 
                     if insideOpening then
                         applyExitBoost(coin, arena)
