@@ -63,8 +63,9 @@ local function applyMajor1(arena, owner)
         Config.Major1.MaximumMinorLevel
     )
     local boost = Config.Major1.StartingBoost + level * Config.Major1.BoostPerMinor
-    local zoneLength = Config.Major1.StartingZoneLength
-        + level * Config.Major1.ZoneLengthPerMinor
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    local zoneLength = (Config.Major1.StartingZoneLength
+        + level * Config.Major1.ZoneLengthPerMinor) * expansionScale
 
     arena:SetAttribute("Major1Owned", owned)
     arena:SetAttribute("Major1MinorLevel", level)
@@ -83,7 +84,8 @@ local function applyMajor1(arena, owner)
     if not owned then return end
 
     for _, laneBelt in ipairs(conveyor:GetChildren()) do
-        if laneBelt:IsA("BasePart") and laneBelt.Name == "Belt" then
+        if laneBelt:IsA("BasePart")
+            and (laneBelt.Name == "Belt" or laneBelt.Name == "Belt_2") then
             local zone = Instance.new("Part")
             zone.Name = "CoinAccelerationZone"
             zone.Anchored = true
