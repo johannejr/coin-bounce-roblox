@@ -82,7 +82,7 @@ local function applyCapacity(arena, owner)
     belt2.CFrame = centerMarker.CFrame * CFrame.new(0, 0, lane2Z / 2)
 
     local function rails(belt, suffix)
-        local y = Config.Conveyor.Thickness / 2 + Config.Conveyor.RailHeight / 2
+        local y = belt.Size.Y / 2 + railHeight / 2
         for _, side in ipairs({"Left", "Right"}) do
             local rail = folder:FindFirstChild(side .. "GuideRail" .. suffix)
             if rail and rail:IsA("BasePart") then
