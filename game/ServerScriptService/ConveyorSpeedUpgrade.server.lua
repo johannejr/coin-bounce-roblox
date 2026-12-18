@@ -54,9 +54,16 @@ local function applySpeed(arena, owner)
         0,
         Config.Conveyor.MaximumSpeedUpgradeLevel
     )
+    local major2Bonus = math.clamp(
+        math.floor(tonumber(owner:GetAttribute("Major2MinorLevel")) or 0),
+        0,
+        Config.Major2.MaximumMinorLevel
+    ) * Config.Major2.SpeedPerMinor
     local speed = math.min(
-        Config.Conveyor.StartingSpeed + level * Config.Conveyor.SpeedUpgradeIncrement,
-        Config.Conveyor.MaximumSpeed
+        Config.Conveyor.StartingSpeed
+            + level * Config.Conveyor.SpeedUpgradeIncrement
+            + major2Bonus,
+        Config.Conveyor.MaximumSpeed + Config.Major2.MaximumMinorLevel
     )
 
     arena:SetAttribute("ConveyorSpeedLevel", level)
