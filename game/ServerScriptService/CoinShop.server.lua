@@ -256,7 +256,8 @@ local function setupArena(arena)
     local pad = Instance.new("Part")
     pad.Name = "CoinPurchasePad"
     pad.Size = Vector3.new(8, 1, 4)
-    pad.CFrame = arena:GetPivot() * CFrame.new(0, 1, -11)
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    pad.CFrame = arena:GetPivot() * CFrame.new(0, expansionScale, -11 * expansionScale)
     pad.Anchored = true
     pad.CanCollide = true
     pad.Material = Enum.Material.Neon
