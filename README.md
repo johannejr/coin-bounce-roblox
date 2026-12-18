@@ -30,6 +30,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Each purchase scales the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by up to 15%, with a hard cap of 100× the original size at expansion level 33. The final purchase clamps exactly to 100×. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.
 - **Maximum-size arena spacing** — each slot is reserved using the actual template bounding-box corners, expanded to the 100× maximum, plus a 100-stud safety gap. Twelve arenas fit around each ring; ring radius and later ring spacing are calculated from that reserved footprint, so growing arenas do not clip into neighbouring tycoons.
 - **Arena teleporters** — the central hub teleporter opens a live list of available player arenas. Each arena has a return-to-hub portal. Server-side checks validate destinations and apply a short cooldown.
+- **Public Server Selector** — a second hub pad lists every registered public server in the same place, including full servers, with live-ish player counts out of 12. Full and current servers remain visible but cannot be selected. Players can refresh the list and request a transfer to another server. Servers publish their counts to a MemoryStore sorted map every 20 seconds; inactive records expire after 65 seconds.
 - **Central hub speed pads** — six free pads set the player's permanent WalkSpeed to 16, 24, 32, 48, 64, or 100 studs/s. Touching another pad replaces the previous selection; the selected speed is saved and restored after respawn/rejoining.
 - **Arena camera controls** — `F` toggles an orbit camera centred on the player's own arena and keeps the full arena framed; mouse drag rotates and the scroll wheel zooms out. `G` toggles independent freecam with WASD, vertical movement, right-mouse look, mobile movement buttons, and a 10–500 speed slider. `R` returns to the player camera.
 - **Major 4: Coin Level Upgrader** — unlocks after all five Major 3 minor upgrades and costs ƀ950,000,000. Coins passing the first upgrader have a 20% chance to gain one level. Minor 4.1 raises the chance to 25%, 4.2 raises the successful gain to +2 levels, 4.3 raises the chance to 30%, 4.4 raises the gain to +3 levels, and 4.5 adds a second upgrader stage. One 30% roll controls both stages, so a successful coin receives both +3 level gains. The stations work on both conveyor lanes; ownership and minor level are saved.
@@ -178,6 +179,7 @@ game/
       ArenaExpansionHUD.client.lua
       ArenaCamera.client.lua
       ArenaTeleporter.client.lua
+      ServerSelector.client.lua
 docs/
   GAMEPLAY.md
 ```
@@ -188,7 +190,7 @@ Scripts are written in **Luau** for Roblox. Important game state—such as purch
 
 For DataStore testing:
 1. Publish the experience from Roblox Studio.
-2. In Studio, enable **Game Settings → Security → Enable Studio Access to API Services** for a test environment.
+2. In Studio, enable **Game Settings → Security → Enable Studio Access to API Services** for a test environment. The public Server Selector also needs MemoryStore access in a published experience; Studio API access is needed to test it.
 3. Test with a separate test experience where possible; avoid experimenting with valuable live player data.
 
 ## Licence
