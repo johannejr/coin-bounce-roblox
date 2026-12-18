@@ -27,7 +27,12 @@ local Config = {
         Height = 0.25,
         RailHeight = 1.5,
         RailThickness = 0.25,
-        StartingSpeed = 4,
+        StartingSpeed = 5,
+        MaximumSpeed = 38,
+        SpeedUpgradeIncrement = 1,
+        MaximumSpeedUpgradeLevel = 33,
+        FirstSpeedUpgradeCost = 100000,
+        SpeedUpgradeCostMultiplier = 1.8,
     },
 
     Rebirth = {
@@ -48,6 +53,22 @@ local Config = {
         InstantDispenseChance = 0.05,
     },
 }
+
+-- Returns the cost of the next shared Conveyor Speed upgrade.
+-- Level 0 means the next purchase is upgrade 1 at ƀ100,000.
+function Config.GetConveyorSpeedUpgradeCost(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.Conveyor.MaximumSpeedUpgradeLevel)
+
+    if level >= Config.Conveyor.MaximumSpeedUpgradeLevel then
+        return nil
+    end
+
+    local cost = Config.Conveyor.FirstSpeedUpgradeCost
+        * (Config.Conveyor.SpeedUpgradeCostMultiplier ^ level)
+
+    return math.floor(cost)
+end
 
 -- Returns the cost of the next Auto Dispensing speed upgrade.
 -- The first five upgrades use a 1.5x multiplier. From upgrade 6 onward,
