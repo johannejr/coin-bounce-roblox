@@ -27,7 +27,9 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Major 1: Coin Acceleration Zone** — unlocks after the first Conveyor Speed purchase and costs ƀ250,000. Its transparent red zone starts at 8 studs long and adds 2 studs/s while coins are inside. Five minor upgrades each add 1 stud/s and 2 studs of zone length; the first costs ƀ400,000 and later costs multiply by 1.8. Ownership and minor level are saved.
 - **Major 2: Second Conveyor Lane** — unlocks after all five Major 1 minor upgrades and costs ƀ5,500,000. Adds a parallel second belt with its own guide rails. Both lanes share the same speed. Five minor upgrades add 1 stud/s to both lanes; the first costs ƀ6,400,000 and later costs multiply by 1.8. Major 1 acceleration zones are also created over both lanes.
 - **Major 3: Capacity Increase** — unlocks after all five Major 2 minor upgrades and costs ƀ70,000,000. Five minor upgrades each widen both conveyor belts by 0.5 studs, from 3.9 to 6.4 studs per belt; the first costs ƀ80,000,000 and later costs multiply by 1.8. Guide rails, lane spacing, and acceleration-zone widths are adjusted with the belts. Ownership and minor level are saved.
-- **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Every purchase expands the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by 15%. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.
+- **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Each purchase scales the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by up to 15%, with a hard cap of 100× the original size at expansion level 34. The final purchase clamps exactly to 100×. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.
+- **Central hub speed pads** — six free pads set the player's permanent WalkSpeed to 16, 24, 32, 48, 64, or 100 studs/s. Touching another pad replaces the previous selection; the selected speed is saved and restored after respawn/rejoining.
+- **Arena camera controls** — `F` toggles an orbit camera centred on the player's own arena and keeps the full arena framed; mouse drag rotates and the scroll wheel zooms out. `G` toggles independent freecam with WASD, vertical movement, right-mouse look, mobile movement buttons, and a 10–500 speed slider. `R` returns to the player camera.
 - **Major 4: Coin Level Upgrader** — unlocks after all five Major 3 minor upgrades and costs ƀ950,000,000. Coins passing the first upgrader have a 20% chance to gain one level. Minor 4.1 raises the chance to 25%, 4.2 raises the successful gain to +2 levels, 4.3 raises the chance to 30%, 4.4 raises the gain to +3 levels, and 4.5 adds a second upgrader stage. One 30% roll controls both stages, so a successful coin receives both +3 level gains. The stations work on both conveyor lanes; ownership and minor level are saved.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
@@ -103,7 +105,8 @@ It currently stores:
 | `Major3MinorLevel` | Conveyor width upgrade level (0–5) |
 | `Major4Owned` | Whether Coin Level Upgrader is unlocked |
 | `Major4MinorLevel` | Coin Level Upgrader minor level (0–5) |
-| `ArenaExpansionLevel` | Number of 15% arena expansions purchased |
+| `ArenaExpansionLevel` | Number of arena expansion purchases (0–34; capped at 100×) |
+| `SelectedWalkSpeed` | Current centre-hub speed-pad selection (16, 24, 32, 48, 64, or 100) |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -127,7 +130,7 @@ The arena clones are arranged around the centre in circular rings. This is an in
 2. **Multiplayer isolation** — verify that purchases, payouts, merging, and rebirths cannot affect another player's arena.
 3. **Player interfaces** — balance, purchase, rebirth, Auto Dispensing toggle, and dispensing upgrade controls are in the HUD.
 4. **Progression** — tune Auto Dispensing and dispensing/conveyor speed upgrades after Studio testing.
-5. **Central hub** — add the coin fountain, paths, and global leaderboards.
+5. **Central hub** — speed selector pads are implemented; add the coin fountain, paths, and global leaderboards.
 6. **Arena access** — implement public/private controls, visitor permissions, and the gentle privacy pusher.
 7. **Polish** — improve visuals, animations, sounds, feedback, and overall balance.
 
@@ -142,6 +145,7 @@ game/
     CoinFactory.lua
   ServerScriptService/
     ArenaBuilder.server.lua
+    HubBuilder.server.lua
     ArenaProvisioner.server.lua
     ArenaExpansion.server.lua
     ChuteBuilder.server.lua
@@ -169,6 +173,7 @@ game/
       Major3UpgradeHUD.client.lua
       Major4UpgradeHUD.client.lua
       ArenaExpansionHUD.client.lua
+      ArenaCamera.client.lua
 docs/
   GAMEPLAY.md
 ```
