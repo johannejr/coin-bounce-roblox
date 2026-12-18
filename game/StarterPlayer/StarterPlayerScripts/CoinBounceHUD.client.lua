@@ -354,8 +354,7 @@ local function refresh()
 
     if conveyorSpeedCost then
         conveyorSpeedButton.Text = string.format(
-            "CONVEYOR %d/38  •  %.0f STUDS/S  •  ƀ%s",
-            conveyorSpeedLevel,
+            "CONVEYOR %.0f/38 STUDS/S  •  ƀ%s",
             conveyorSpeed,
             formatNumber(conveyorSpeedCost)
         )
