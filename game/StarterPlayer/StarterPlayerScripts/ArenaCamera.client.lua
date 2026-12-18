@@ -140,7 +140,11 @@ local function startOrbit()
     orbitTarget = boxCF.Position
     local radius = size.Magnitude * 0.5
     local fov = math.rad(camera.FieldOfView)
-    orbitMinDistance = math.max(30, radius / math.tan(fov * 0.5) * 1.12)
+    local viewport = camera.ViewportSize
+    local aspect = viewport.Y > 0 and viewport.X / viewport.Y or 1
+    local horizontalFov = 2 * math.atan(math.tan(fov * 0.5) * aspect)
+    local limitingFov = math.min(fov, horizontalFov)
+    orbitMinDistance = math.max(30, radius / math.tan(limitingFov * 0.5) * 1.12)
     orbitDistance = orbitMinDistance
     orbitAngle = 0
     orbitElevation = math.rad(24)
