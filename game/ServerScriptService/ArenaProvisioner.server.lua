@@ -237,4 +237,7 @@ for _, player in ipairs(Players:GetPlayers()) do
     task.spawn(createArena, player)
 end
 
-print(string.format(\n    "Per-player arena provisioner ready. Max-scale radius %.1f studs; minimum centre spacing %.1f studs; first ring radius %.1f studs.",\n    maximumArenaRadius, minimumCenterSpacing, firstRingRadius\n))
+print(string.format(
+    "Per-player arena provisioner ready. Max-scale radius %.1f studs; minimum centre spacing %.1f studs; first ring radius %.1f studs.",
+    maximumArenaRadius, minimumCenterSpacing, firstRingRadius
+))
