@@ -56,9 +56,13 @@ local function applyCapacity(arena, owner)
 
     local level = math.clamp(math.floor(tonumber(
         owner:GetAttribute("Major3MinorLevel")) or 0), 0, Config.Major3.MaximumMinorLevel)
-    local width = Config.Conveyor.Width + level * Config.Major3.WidthPerMinor
-    local railZ = width / 2 + Config.Conveyor.RailThickness / 2
-    local lane2Z = width + Config.Major3.LaneGap
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    local width = (Config.Conveyor.Width + level * Config.Major3.WidthPerMinor) * expansionScale
+    local railThickness = Config.Conveyor.RailThickness * expansionScale
+    local railHeight = Config.Conveyor.RailHeight * expansionScale
+    local railZ = width / 2 + railThickness / 2
+    local lane2Z = (Config.Conveyor.Width + level * Config.Major3.WidthPerMinor
+        + Config.Major3.LaneGap) * expansionScale
 
     -- Keep the two widened lanes centred inside the arena's 14.4-stud depth.
     -- The marker preserves the original centre so repeated upgrades never drift.
@@ -87,8 +91,7 @@ local function applyCapacity(arena, owner)
             local rail = folder:FindFirstChild(side .. "GuideRail" .. suffix)
             if rail and rail:IsA("BasePart") then
                 local sign = side == "Left" and -1 or 1
-                rail.Size = Vector3.new(rail.Size.X, Config.Conveyor.RailHeight,
-                    Config.Conveyor.RailThickness)
+                rail.Size = Vector3.new(belt.Size.X, railHeight, railThickness)
                 rail.CFrame = belt.CFrame * CFrame.new(0, y, sign * railZ)
             end
         end
