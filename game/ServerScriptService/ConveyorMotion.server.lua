@@ -24,7 +24,8 @@ RunService.Heartbeat:Connect(function()
         if conveyor and coins then
             local belts = {}
             for _, descendant in ipairs(conveyor:GetDescendants()) do
-                if descendant:IsA("BasePart") and descendant.Name == "Belt" then
+                if descendant:IsA("BasePart")
+                        and (descendant.Name == "Belt" or descendant.Name == "Belt_2") then
                     table.insert(belts, descendant)
                 end
             end
