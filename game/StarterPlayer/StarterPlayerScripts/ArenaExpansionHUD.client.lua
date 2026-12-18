@@ -140,8 +140,9 @@ local function refresh()
     local cost = Config.GetArenaExpansionCost(level)
 
     details.Text = string.format(
-        "Expansion level: %d\nArena size: %.2fx\nEach purchase adds 15%% to the arena, conveyors and chute.",
-        level, scale
+        "Expansion level: %d / %d\nArena size: %.2fx / %.0fx\nEach purchase adds up to 15%%.",
+        level, Config.ArenaExpansion.MaximumLevel, scale,
+        Config.ArenaExpansion.MaximumScale
     )
 
     if arena:GetAttribute("ArenaExpansionReady") ~= true then
