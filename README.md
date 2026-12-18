@@ -25,11 +25,12 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Conveyor** — each arena has its own belt and guide rails, with independent coin movement.
 - **Shared Conveyor Speed upgrades** — a separate shared stat starts at 5 studs/s, adds 1 stud/s per purchase, and caps at 38 studs/s (33 upgrades). The first upgrade costs ƀ100,000; each next cost is multiplied by 1.8. The upgrade uses `UpgradeBase`, supports the existing visitor 1% / owner 99% cost split, and applies the same speed to all belt parts in an arena.
 - **Major 1: Coin Acceleration Zone** — unlocks after the first Conveyor Speed purchase and costs ƀ250,000. Its transparent red zone starts at 8 studs long and adds 2 studs/s while coins are inside. Five minor upgrades each add 1 stud/s and 2 studs of zone length; the first costs ƀ400,000 and later costs multiply by 1.8. Ownership and minor level are saved.
+- **Major 2: Second Conveyor Lane** — unlocks after all five Major 1 minor upgrades and costs ƀ5,500,000. Adds a parallel second belt with its own guide rails. Both lanes share the same speed. Five minor upgrades add 1 stud/s to both lanes; the first costs ƀ6,400,000 and later costs multiply by 1.8. Major 1 acceleration zones are also created over both lanes.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
 - **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
-- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, dispensing-speed upgrade level, shared Conveyor Speed upgrade level, and Major 1 ownership/minor level.
+- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, dispensing-speed upgrade level, shared Conveyor Speed upgrade level, and Major 1/Major 2 ownership and minor levels.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes mobile-friendly coin purchase, rebirth, Auto Dispensing, dispensing-speed, instant-chance, and shared Conveyor Speed controls.
 - **Purchase feedback** — shows green success, red failure, or amber queued messages above the GUI purchase button or the player's physical purchase pad. Queued purchases receive a success message when their coin is eventually spawned.
 - **Auto Dispensing** — unlocks at 5 rebirths, can be toggled on/off, and automatically purchases coins through the same per-player queue. It stops when the player cannot afford the next coin.
@@ -93,6 +94,8 @@ It currently stores:
 | `ConveyorSpeedLevel` | Shared Conveyor Speed upgrade level (0–33) |
 | `Major1Owned` | Whether the Coin Acceleration Zone is unlocked and purchased |
 | `Major1MinorLevel` | Coin Acceleration Zone minor upgrade level (0–5) |
+| `Major2Owned` | Whether the second conveyor lane is unlocked |
+| `Major2MinorLevel` | Shared conveyor speed bonus from Major 2 (0–5) |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -141,6 +144,7 @@ game/
     ConveyorMotion.server.lua
     ConveyorSpeedUpgrade.server.lua
     Major1Upgrade.server.lua
+    Major2Upgrade.server.lua
     DispenserBuilder.server.lua
     PayoutSystem.server.lua
     PlayerData.server.lua
@@ -149,6 +153,7 @@ game/
     StarterPlayerScripts/
       CoinBounceHUD.client.lua
       Major1UpgradeHUD.client.lua
+      Major2UpgradeHUD.client.lua
 docs/
   GAMEPLAY.md
 ```
