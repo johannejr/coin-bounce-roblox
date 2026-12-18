@@ -85,12 +85,14 @@ local function createReturnPortal(arena)
     local portal = Instance.new("Part")
     portal.Name = "ArenaReturnPortal"
     portal.Size = Vector3.new(8, 1, 8)
-    portal.CFrame = pivot * CFrame.new(0, 0.5, -18)
+    local scale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    portal.CFrame = pivot * CFrame.new(0, 0.5, -12.8 * scale)
     portal.Anchored = true
     portal.CanCollide = true
     portal.Material = Enum.Material.Neon
     portal.Color = Color3.fromRGB(70, 170, 255)
     portal:SetAttribute("DoNotScaleSize", true)
+    portal:SetAttribute("PreserveVerticalPosition", true)
     portal.Parent = arena
 
     local prompt = Instance.new("ProximityPrompt")
