@@ -74,7 +74,8 @@ local function updateLaneSpeed(arena, owner)
     local conveyor = arena:FindFirstChild("Conveyor")
     if not conveyor then return end
     for _, item in ipairs(conveyor:GetChildren()) do
-        if item:IsA("BasePart") and item.Name == "Belt" then
+        if item:IsA("BasePart")
+            and (item.Name == "Belt" or item.Name == "Belt_2") then
             item:SetAttribute("Speed", speed)
         end
     end
