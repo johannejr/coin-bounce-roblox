@@ -5,7 +5,7 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Config = require(ReplicatedStorage:WaitForChild("Config"))\nlocal ExpansionUtil = require(ReplicatedStorage:WaitForChild("ArenaExpansionUtil"))
 local template = workspace:WaitForChild("Arena")
 
 -- Wait until all template-building scripts have finished their work.
