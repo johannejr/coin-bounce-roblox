@@ -94,6 +94,13 @@ local function loadPlayer(player)
         player:SetAttribute("InstantDispenseChanceUnlocked", false)
     end
 
+    local conveyorSpeedLevel = math.clamp(
+        math.floor(tonumber(type(savedData) == "table" and savedData.ConveyorSpeedLevel) or 0),
+        0,
+        Config.Conveyor.MaximumSpeedUpgradeLevel
+    )
+    player:SetAttribute("ConveyorSpeedLevel", conveyorSpeedLevel)
+
     -- Auto Dispensing always starts OFF after joining; the permanent upgrades remain saved.
     player:SetAttribute("AutoDispensingEnabled", false)
     player:SetAttribute("RebirthBoost", Config.GetRebirthBoost(rebirths.Value))
@@ -122,6 +129,11 @@ local function savePlayer(player)
         ),
         InstantDispenseChanceUnlocked =
             player:GetAttribute("InstantDispenseChanceUnlocked") == true,
+        ConveyorSpeedLevel = math.clamp(
+            math.floor(tonumber(player:GetAttribute("ConveyorSpeedLevel")) or 0),
+            0,
+            Config.Conveyor.MaximumSpeedUpgradeLevel
+        ),
     }
 
     local key = "Player_" .. player.UserId
