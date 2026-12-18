@@ -138,9 +138,15 @@ local function createArena(player)
     arena:SetAttribute("OwnerName", player.Name)
     arena:SetAttribute("ArenaSlot", nextSlot)
 
-    local expansionLevel = math.max(0,
-        math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0))
-    local expansionScale = Config.ArenaExpansion.ScaleMultiplier ^ expansionLevel
+    local expansionLevel = math.clamp(
+        math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0),
+        0,
+        Config.ArenaExpansion.MaximumLevel
+    )
+    local expansionScale = math.min(
+        Config.ArenaExpansion.ScaleMultiplier ^ expansionLevel,
+        Config.ArenaExpansion.MaximumScale
+    )
     arena:SetAttribute("ArenaExpansionLevel", expansionLevel)
     arena:SetAttribute("ArenaExpansionScale", expansionScale)
     arena:SetAttribute("ArenaExpansionAppliedLevel", 0)
