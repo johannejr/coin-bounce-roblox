@@ -234,10 +234,12 @@ UIS.InputChanged:Connect(function(input)
             and input.Position.X <= mobileControls.AbsolutePosition.X + mobileControls.AbsoluteSize.X
             and input.Position.Y >= mobileControls.AbsolutePosition.Y
             and input.Position.Y <= mobileControls.AbsolutePosition.Y + mobileControls.AbsoluteSize.Y
-        if not insideControls and not (
-            input.UserInputType == Enum.UserInputType.Touch
+        local insideSpeedPanel = input.UserInputType == Enum.UserInputType.Touch
+            and input.Position.X >= speedPanel.AbsolutePosition.X
+            and input.Position.X <= speedPanel.AbsolutePosition.X + speedPanel.AbsoluteSize.X
             and input.Position.Y >= speedPanel.AbsolutePosition.Y
-        ) then
+            and input.Position.Y <= speedPanel.AbsolutePosition.Y + speedPanel.AbsoluteSize.Y
+        if not insideControls and not insideSpeedPanel then
             freeYaw -= input.Delta.X * 0.0025
             freePitch = math.clamp(freePitch - input.Delta.Y * 0.0025,
                 math.rad(-85), math.rad(85))
