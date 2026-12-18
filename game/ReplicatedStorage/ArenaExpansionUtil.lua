@@ -13,13 +13,14 @@ function Util.ScaleArena(arena, factor)
     for _, descendant in ipairs(arena:GetDescendants()) do
         if descendant:IsA("BasePart") then
             local inCoins = descendant:FindFirstAncestor("Coins") ~= nil
-            local isUpgradeStation = descendant.Name:match("^CoinLevelUpgrader_") ~= nil
+            local isFixedSizeStation = descendant.Name:match("^CoinLevelUpgrader_") ~= nil
+                or descendant.Name == "CoinPurchasePad"
             local relative = pivot:ToObjectSpace(descendant.CFrame)
             descendant.CFrame = pivot
                 * CFrame.new(relative.Position * factor)
                 * relative.Rotation
 
-            if not inCoins and not isUpgradeStation then
+            if not inCoins and not isFixedSizeStation then
                 descendant.Size *= factor
             end
 
