@@ -24,6 +24,8 @@ local Config = {
         FirstCost = 50000000,
         CostMultiplier = 1.5,
         ScaleMultiplier = 1.15,
+        MaximumScale = 100,
+        MaximumLevel = 34,
     },
 
     Major1 = {
@@ -125,7 +127,11 @@ end
 -- Returns the cost of the next Arena Expansion purchase.
 -- Level 0 means the first purchase at ƀ50,000,000.
 function Config.GetArenaExpansionCost(currentLevel)
-    local level = math.max(0, math.floor(tonumber(currentLevel) or 0))
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.ArenaExpansion.MaximumLevel)
+    if level >= Config.ArenaExpansion.MaximumLevel then
+        return nil
+    end
     local cost = Config.ArenaExpansion.FirstCost
         * (Config.ArenaExpansion.CostMultiplier ^ level)
     if cost ~= cost or cost == math.huge or cost > 9e15 then
