@@ -109,6 +109,8 @@ local function loadPlayer(player)
             0,
             Config.Major4.MaximumMinorLevel
         ))
+        player:SetAttribute("ArenaExpansionLevel", math.max(0,
+            math.floor(tonumber(savedData.ArenaExpansionLevel) or 0)))
     else
         player:SetAttribute(
             "AutoDispensingUnlocked",
@@ -123,7 +125,8 @@ local function loadPlayer(player)
         player:SetAttribute("Major3Owned", false)
         player:SetAttribute("Major3MinorLevel", 0)
         player:SetAttribute("Major4Owned", false)
-        player:SetAttribute("Major4MinorLevel", 0)\n        player:SetAttribute("ArenaExpansionLevel", 0)
+        player:SetAttribute("Major4MinorLevel", 0)
+        player:SetAttribute("ArenaExpansionLevel", 0)
     end
 
     local conveyorSpeedLevel = math.clamp(
@@ -190,6 +193,8 @@ local function savePlayer(player)
             0,
             Config.Major4.MaximumMinorLevel
         ),
+        ArenaExpansionLevel = math.max(0,
+            math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0)),
     }
 
     local key = "Player_" .. player.UserId
