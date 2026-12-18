@@ -20,15 +20,24 @@ end
 RunService.Heartbeat:Connect(function()
     for _, arena in ipairs(arenas:GetChildren()) do
         local conveyor = arena:FindFirstChild("Conveyor")
-        local belt = conveyor and conveyor:FindFirstChild("Belt")
         local coins = arena:FindFirstChild("Coins")
-        if belt and coins then
-            local speed = belt:GetAttribute("Speed") or Config.Conveyor.StartingSpeed
-            for _, coin in ipairs(coins:GetChildren()) do
-                if coin:IsA("BasePart") and coin.Name == "Coin" and not coin.Anchored
-                    and isOnBelt(coin, belt) then
-                    local velocity = coin.AssemblyLinearVelocity
-                    coin.AssemblyLinearVelocity = Vector3.new(speed, velocity.Y, velocity.Z)
+        if conveyor and coins then
+            local belts = {}
+            for _, descendant in ipairs(conveyor:GetDescendants()) do
+                if descendant:IsA("BasePart") and descendant.Name == "Belt" then
+                    table.insert(belts, descendant)
+                end
+            end
+
+            for _, belt in ipairs(belts) do
+                local speed = belt:GetAttribute("Speed") or Config.Conveyor.StartingSpeed
+                for _, coin in ipairs(coins:GetChildren()) do
+                    if coin:IsA("BasePart") and coin.Name == "Coin" and not coin.Anchored
+                        and isOnBelt(coin, belt) then
+                        local velocity = coin.AssemblyLinearVelocity
+                        coin.AssemblyLinearVelocity = Vector3.new(speed, velocity.Y, velocity.Z)
+                        break
+                    end
                 end
             end
         end
