@@ -31,6 +31,15 @@ local Config = {
         ZoneLengthPerMinor = 2,
     },
 
+    Major2 = {
+        UnlockCost = 5500000,
+        FirstMinorCost = 6400000,
+        MinorCostMultiplier = 1.8,
+        MaximumMinorLevel = 5,
+        SpeedPerMinor = 1,
+        SecondLaneOffset = 4.65,
+    },
+
     Conveyor = {
         Length = 28,
         Width = 3.9,
@@ -93,6 +102,21 @@ function Config.GetMajor1MinorCost(currentLevel)
     return math.floor(
         Config.Major1.FirstMinorCost
             * (Config.Major1.MinorCostMultiplier ^ level)
+    )
+end
+
+-- Returns the cost of the next Major 2 minor upgrade.
+function Config.GetMajor2MinorCost(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.Major2.MaximumMinorLevel)
+
+    if level >= Config.Major2.MaximumMinorLevel then
+        return nil
+    end
+
+    return math.floor(
+        Config.Major2.FirstMinorCost
+            * (Config.Major2.MinorCostMultiplier ^ level)
     )
 end
 
