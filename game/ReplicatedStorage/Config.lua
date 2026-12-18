@@ -81,7 +81,7 @@ function Config.GetConveyorSpeedUpgradeCost(currentLevel)
     return math.floor(cost)
 end
 
--- Returns the cost of unlocking the Coin Acceleration Zone.
+-- Returns the cost of the next Coin Acceleration Zone minor upgrade.
 function Config.GetMajor1MinorCost(currentLevel)
     local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
         Config.Major1.MaximumMinorLevel)
