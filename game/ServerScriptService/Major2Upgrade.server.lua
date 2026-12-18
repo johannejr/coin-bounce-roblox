@@ -100,7 +100,8 @@ local function createAccelerationZone(conveyor, belt, owner, arena)
     zone.Material = Enum.Material.Neon
     zone.Color = Color3.fromRGB(255, 45, 55)
     zone.Transparency = 0.58
-    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1\n    zone.Size = Vector3.new(length * expansionScale, 0.08 * expansionScale, belt.Size.Z)
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    zone.Size = Vector3.new(length * expansionScale, 0.08 * expansionScale, belt.Size.Z)
     zone.CFrame = belt.CFrame * CFrame.new(0, belt.Size.Y / 2 + 0.045, 0)
     zone.Parent = conveyor
 end
@@ -116,7 +117,8 @@ local function buildSecondLane(arena, owner)
     local firstBelt = conveyor:FindFirstChild("Belt")
     if not firstBelt or not firstBelt:IsA("BasePart") then return false end
 
-    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1\n    local offset = Config.Major2.SecondLaneOffset * expansionScale
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    local offset = Config.Major2.SecondLaneOffset * expansionScale
     local secondBelt = firstBelt:Clone()
     secondBelt.Name = "Belt_2"
     secondBelt.CFrame = firstBelt.CFrame * CFrame.new(0, 0, offset)
