@@ -182,8 +182,9 @@ local function ensureEntranceControls(arena)
 
     local control = Instance.new("Part")
     control.Name = "ManagePermissionsControl"
-    control.Size = Vector3.new(2.2, 2.2, 0.7)
-    control.CFrame = sign.CFrame * CFrame.new(6.8, -4.8, 0)
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    control.Size = Vector3.new(2.2, 2.2, 0.7) * expansionScale
+    control.CFrame = sign.CFrame * CFrame.new(6.8 * expansionScale, -4.8 * expansionScale, 0)
     control.Anchored = true
     control.CanCollide = true
     control.Material = Enum.Material.Neon
@@ -210,7 +211,7 @@ local function ensureEntranceControls(arena)
     local labelGui = Instance.new("BillboardGui")
     labelGui.Name = "ManagePermissionsLabel"
     labelGui.Size = UDim2.fromOffset(180, 42)
-    labelGui.StudsOffset = Vector3.new(0, 1.8, 0)
+    labelGui.StudsOffset = Vector3.new(0, 1.8 * expansionScale, 0)
     labelGui.AlwaysOnTop = true
     labelGui.Adornee = control
     labelGui.Parent = control
@@ -234,8 +235,9 @@ local function setupEntranceGate(arena)
 
     local zone = Instance.new("Part")
     zone.Name = "PermissionEntryZone"
-    zone.Size = Vector3.new(9, 10, 3)
-    zone.CFrame = sign.CFrame * CFrame.new(0, -8.7, -1.5)
+    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+    zone.Size = Vector3.new(9, 10, 3) * expansionScale
+    zone.CFrame = sign.CFrame * CFrame.new(0, -8.7 * expansionScale, -1.5 * expansionScale)
     zone.Transparency = 1
     zone.Anchored = true
     zone.CanCollide = false
