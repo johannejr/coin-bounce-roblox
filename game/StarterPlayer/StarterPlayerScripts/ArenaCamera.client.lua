@@ -225,13 +225,26 @@ UIS.InputEnded:Connect(function(input)
 end)
 
 UIS.InputChanged:Connect(function(input)
-    if mode == "Freecam" and input.UserInputType == Enum.UserInputType.MouseMovement and freeLookDragging then
-        freeYaw -= input.Delta.X * 0.0025
-        freePitch = math.clamp(freePitch - input.Delta.Y * 0.0025,
-            math.rad(-85), math.rad(85))
-        freeCFrame = CFrame.new(freeCFrame.Position)
-            * CFrame.Angles(0, freeYaw, 0)
-            * CFrame.Angles(freePitch, 0, 0)
+    if mode == "Freecam" and (
+        (input.UserInputType == Enum.UserInputType.MouseMovement and freeLookDragging)
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local insideControls = input.UserInputType == Enum.UserInputType.Touch
+            and input.Position.X >= mobileControls.AbsolutePosition.X
+            and input.Position.X <= mobileControls.AbsolutePosition.X + mobileControls.AbsoluteSize.X
+            and input.Position.Y >= mobileControls.AbsolutePosition.Y
+            and input.Position.Y <= mobileControls.AbsolutePosition.Y + mobileControls.AbsoluteSize.Y
+        if not insideControls and not (
+            input.UserInputType == Enum.UserInputType.Touch
+            and input.Position.Y >= speedPanel.AbsolutePosition.Y
+        ) then
+            freeYaw -= input.Delta.X * 0.0025
+            freePitch = math.clamp(freePitch - input.Delta.Y * 0.0025,
+                math.rad(-85), math.rad(85))
+            freeCFrame = CFrame.new(freeCFrame.Position)
+                * CFrame.Angles(0, freeYaw, 0)
+                * CFrame.Angles(freePitch, 0, 0)
+        end
     elseif mode == "Orbit" then
         if input.UserInputType == Enum.UserInputType.MouseMovement and orbitDragging then
             orbitAngle -= input.Delta.X * 0.008
