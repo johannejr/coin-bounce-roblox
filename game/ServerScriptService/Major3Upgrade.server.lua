@@ -64,8 +64,8 @@ local function applyCapacity(arena, owner)
     local lane2Z = (Config.Conveyor.Width + level * Config.Major3.WidthPerMinor
         + Config.Major3.LaneGap) * expansionScale
 
-    -- Keep the two widened lanes centred inside the arena's 14.4-stud depth.
-    -- The marker preserves the original centre so repeated upgrades never drift.
+    -- Keep both lanes centred around their original conveyor midpoint.
+    -- The marker prevents repeated upgrades from causing positional drift.
     local centerMarker = folder:FindFirstChild("Major3LaneCenter")
     if not centerMarker then
         centerMarker = Instance.new("Part")
