@@ -46,6 +46,9 @@ refresh.TextSize = 22
 refresh.Parent = frame
 Instance.new("UICorner", refresh).CornerRadius = UDim.new(0, 8)
 
+local confirmPanel = nil
+local selectedJobId = nil
+
 local close = Instance.new("TextButton")
 close.Size = UDim2.fromOffset(36, 36)
 close.Position = UDim2.new(1, -44, 0, 8)
@@ -88,7 +91,7 @@ layout.Padding = UDim.new(0, 7)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
-local confirmPanel = Instance.new("Frame")
+confirmPanel = Instance.new("Frame")
 confirmPanel.Name = "JoinConfirmation"
 confirmPanel.Size = UDim2.fromOffset(280, 150)
 confirmPanel.Position = UDim2.new(0.5, -140, 0.5, -75)
@@ -133,8 +136,6 @@ confirmCancel.TextSize = 15
 confirmCancel.ZIndex = 6
 confirmCancel.Parent = confirmPanel
 Instance.new("UICorner", confirmCancel).CornerRadius = UDim.new(0, 8)
-
-local selectedJobId = nil
 
 confirmCancel.Activated:Connect(function()
     selectedJobId = nil
