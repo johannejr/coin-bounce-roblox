@@ -15,10 +15,20 @@ function Util.ScaleArena(arena, factor)
             local inCoins = descendant:FindFirstAncestor("Coins") ~= nil
             local isFixedSizeStation = descendant.Name:match("^CoinLevelUpgrader_") ~= nil
                 or descendant.Name == "CoinPurchasePad"
+                or descendant.Name == "PlayerSpawnPoint"
                 or descendant:GetAttribute("DoNotScaleSize") == true
             local relative = pivot:ToObjectSpace(descendant.CFrame)
+            local scaledPosition = relative.Position * factor
+            if descendant.Name == "PlayerSpawnPoint"
+                or descendant:GetAttribute("PreserveVerticalPosition") == true then
+                scaledPosition = Vector3.new(
+                    relative.Position.X * factor,
+                    relative.Position.Y,
+                    relative.Position.Z * factor
+                )
+            end
             descendant.CFrame = pivot
-                * CFrame.new(relative.Position * factor)
+                * CFrame.new(scaledPosition)
                 * relative.Rotation
 
             if not inCoins and not isFixedSizeStation then
