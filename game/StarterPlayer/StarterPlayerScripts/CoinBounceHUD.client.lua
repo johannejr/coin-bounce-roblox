@@ -11,6 +11,7 @@ local purchaseFeedback = ReplicatedStorage:WaitForChild("PurchaseFeedback")
 local autoToggleEvent = ReplicatedStorage:WaitForChild("AutoDispensingToggle")
 local speedUpgradeEvent = ReplicatedStorage:WaitForChild("BuyDispenseSpeedUpgrade")
 local instantUpgradeEvent = ReplicatedStorage:WaitForChild("BuyInstantDispenseUpgrade")
+local conveyorSpeedUpgradeEvent = ReplicatedStorage:WaitForChild("BuyConveyorSpeedUpgrade")
 local rebirthRequest = ReplicatedStorage:WaitForChild("RebirthRequest")
 
 local leaderstats = player:WaitForChild("leaderstats")
@@ -94,7 +95,7 @@ local controls = create("Frame", {
     Name = "MainControls",
     AnchorPoint = Vector2.new(1, 1),
     Position = UDim2.new(1, -14, 1, -18),
-    Size = UDim2.fromOffset(215, 250),
+    Size = UDim2.fromOffset(215, 300),
     BackgroundTransparency = 1,
 }, gui)
 
@@ -155,10 +156,17 @@ local instantButton = makeButton(
     5
 )
 
+local conveyorSpeedButton = makeButton(
+    "ConveyorSpeedUpgradeButton",
+    "CONVEYOR SPEED",
+    Color3.fromRGB(55, 135, 175),
+    6
+)
+
 local purchaseToast = create("TextLabel", {
     Name = "PurchaseToast",
     AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -14, 1, -266),
+    Position = UDim2.new(1, -14, 1, -316),
     Size = UDim2.fromOffset(250, 34),
     BackgroundColor3 = Color3.fromRGB(25, 29, 39),
     BackgroundTransparency = 0.08,
@@ -335,6 +343,29 @@ local function refresh()
     local minInterval, maxInterval = Config.GetDispenseInterval(speedLevel)
     local speedCost = Config.GetDispenseSpeedUpgradeCost(speedLevel)
     local instantBought = player:GetAttribute("InstantDispenseChanceUnlocked") == true
+    local conveyorSpeedLevel = math.clamp(
+        math.floor(tonumber(player:GetAttribute("ConveyorSpeedLevel")) or 0),
+        0,
+        Config.Conveyor.MaximumSpeedUpgradeLevel
+    )
+    local conveyorSpeed = Config.Conveyor.StartingSpeed
+        + conveyorSpeedLevel * Config.Conveyor.SpeedUpgradeIncrement
+    local conveyorSpeedCost = Config.GetConveyorSpeedUpgradeCost(conveyorSpeedLevel)
+
+    if conveyorSpeedCost then
+        conveyorSpeedButton.Text = string.format(
+            "CONVEYOR %d/38  •  %.0f STUDS/S  •  ƀ%s",
+            conveyorSpeedLevel,
+            conveyorSpeed,
+            formatNumber(conveyorSpeedCost)
+        )
+        conveyorSpeedButton.BackgroundColor3 = money.Value >= conveyorSpeedCost
+            and Color3.fromRGB(55, 135, 175)
+            or Color3.fromRGB(70, 80, 100)
+    else
+        conveyorSpeedButton.Text = "CONVEYOR MAXED  •  38 STUDS/S"
+        conveyorSpeedButton.BackgroundColor3 = Color3.fromRGB(75, 105, 135)
+    end
 
     if not unlocked then
         autoButton.Text = "AUTO DISPENSING: LOCKED (5 REBIRTHS)"
@@ -389,6 +420,8 @@ local function refresh()
     speedButton.Active = loaded and unlocked and speedCost ~= nil and money.Value >= speedCost
     instantButton.Active = loaded and unlocked and not instantBought
         and money.Value >= Config.AutoDispensing.InstantDispenseChanceCost
+    conveyorSpeedButton.Active = loaded and conveyorSpeedCost ~= nil
+        and money.Value >= conveyorSpeedCost
 
     buyButton.Active = loaded and money.Value >= Config.Coin.SpawnCost
     buyButton.AutoButtonColor = buyButton.Active
@@ -439,6 +472,10 @@ instantButton.Activated:Connect(function()
     if instantButton.Active then instantUpgradeEvent:FireServer() end
 end)
 
+conveyorSpeedButton.Activated:Connect(function()
+    if conveyorSpeedButton.Active then conveyorSpeedUpgradeEvent:FireServer() end
+end)
+
 rebirthButton.Activated:Connect(openRebirthConfirmation)
 cancelButton.Activated:Connect(function()
     confirmation.Visible = false
@@ -460,6 +497,7 @@ player:GetAttributeChangedSignal("AutoDispensingUnlocked"):Connect(refresh)
 player:GetAttributeChangedSignal("AutoDispensingEnabled"):Connect(refresh)
 player:GetAttributeChangedSignal("DispenseSpeedLevel"):Connect(refresh)
 player:GetAttributeChangedSignal("InstantDispenseChanceUnlocked"):Connect(refresh)
+player:GetAttributeChangedSignal("ConveyorSpeedLevel"):Connect(refresh)
 
 refresh()
 print("Coin Bounce HUD loaded for " .. player.Name)
