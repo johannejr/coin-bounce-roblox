@@ -17,7 +17,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Upgrade permissions and cost sharing** — Buy Coins and Conveyor Speed use `UpgradeBase`; Auto Dispensing Speed and Instant Dispense Chance use `UpgradeRebirth`. Permitted visitors buying coins pay 1% while the arena owner pays 99%; both balances are checked before charging.
 - **Separate coin folders** — each player's coins are stored inside that player's arena.
 - **Player spawning** — players are moved to the spawn point inside their own arena.
-- **Coin creation and appearance** — coins have 15 visual tiers: Bronze, Silver, Gold, Platinum, Diamond, Emerald, Ruby, Amethyst, Sapphire, Obsidian, Rose Quartz, Amber, Jade, Opal, and Cosmic. Each tier has its own metallic colour and progressively larger dimensions. The original five tiers are unchanged; Level 15 reaches a 4.10-stud diameter. Levels above 15 use the Level 15 appearance cap.
+- **Coin creation and appearance** — coins have 25 visual tiers, from Bronze through Cosmic, Celestial, Nebula, Pulsar, Quasar, Supernova, Galaxy, Void, Astral, Eternal, and Singularity. Each tier has its own metallic colour and progressively larger dimensions. Levels 16+ emit coloured sparkles; Levels 20+ also glow; Levels 23+ leave a short coloured trail. The original five tiers are unchanged. Level 25 reaches a 5.60-stud diameter; levels above 25 use the Level 25 appearance cap.
 - **Coin physics** — coins bounce with energy loss so they can eventually settle.
 - **Coin merging** — eligible coins merge only inside the same player's arena and must have the same owner and level.
 - **Payout zones** — each arena has its own payout detectors and physical payout pads.
