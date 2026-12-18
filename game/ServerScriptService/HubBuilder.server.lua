@@ -81,6 +81,35 @@ for index, info in ipairs(speeds) do
     end)
 end
 
+local serverSelectorPad = makePart("HubServerSelectorPad", Vector3.new(9, 0.8, 9),
+    Vector3.new(0, 0.15, -12), Color3.fromRGB(155, 105, 235), Enum.Material.Neon)
+
+local serverSelectorGui = Instance.new("BillboardGui")
+serverSelectorGui.Name = "ServerSelectorLabel"
+serverSelectorGui.Size = UDim2.fromOffset(180, 58)
+serverSelectorGui.StudsOffset = Vector3.new(0, 3.5, 0)
+serverSelectorGui.AlwaysOnTop = true
+serverSelectorGui.Parent = serverSelectorPad
+
+local serverSelectorText = Instance.new("TextLabel")
+serverSelectorText.Size = UDim2.fromScale(1, 1)
+serverSelectorText.BackgroundTransparency = 1
+serverSelectorText.Text = "SERVER SELECTOR\\nSWITCH SERVERS"
+serverSelectorText.TextColor3 = Color3.new(1, 1, 1)
+serverSelectorText.TextStrokeTransparency = 0.25
+serverSelectorText.Font = Enum.Font.GothamBold
+serverSelectorText.TextScaled = true
+serverSelectorText.Parent = serverSelectorGui
+
+local serverSelectorPrompt = Instance.new("ProximityPrompt")
+serverSelectorPrompt.Name = "HubServerSelectorPrompt"
+serverSelectorPrompt.ActionText = "Browse Servers"
+serverSelectorPrompt.ObjectText = "Server Selector"
+serverSelectorPrompt.HoldDuration = 0
+serverSelectorPrompt.MaxActivationDistance = 14
+serverSelectorPrompt.RequiresLineOfSight = false
+serverSelectorPrompt.Parent = serverSelectorPad
+
 local title = makePart("HubTitle", Vector3.new(12, 1, 2),
     Vector3.new(0, 3, 0), Color3.fromRGB(25, 30, 42), Enum.Material.Metal)
 local titleGui = Instance.new("SurfaceGui")
