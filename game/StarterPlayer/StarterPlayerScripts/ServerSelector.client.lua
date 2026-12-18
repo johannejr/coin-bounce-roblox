@@ -57,6 +57,8 @@ close.TextSize = 16
 close.Parent = frame
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 close.Activated:Connect(function()
+    confirmPanel.Visible = false
+    selectedJobId = nil
     frame.Visible = false
 end)
 
@@ -85,6 +87,68 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 7)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
+
+local confirmPanel = Instance.new("Frame")
+confirmPanel.Name = "JoinConfirmation"
+confirmPanel.Size = UDim2.fromOffset(280, 150)
+confirmPanel.Position = UDim2.new(0.5, -140, 0.5, -75)
+confirmPanel.BackgroundColor3 = Color3.fromRGB(38, 48, 68)
+confirmPanel.Visible = false
+confirmPanel.ZIndex = 5
+confirmPanel.Parent = frame
+Instance.new("UICorner", confirmPanel).CornerRadius = UDim.new(0, 10)
+
+local confirmText = Instance.new("TextLabel")
+confirmText.Size = UDim2.new(1, -20, 0, 72)
+confirmText.Position = UDim2.fromOffset(10, 8)
+confirmText.BackgroundTransparency = 1
+confirmText.Text = "Join this server?"
+confirmText.TextColor3 = Color3.new(1, 1, 1)
+confirmText.Font = Enum.Font.GothamBold
+confirmText.TextSize = 15
+confirmText.TextWrapped = true
+confirmText.ZIndex = 6
+confirmText.Parent = confirmPanel
+
+local confirmJoin = Instance.new("TextButton")
+confirmJoin.Size = UDim2.new(0.48, -6, 0, 42)
+confirmJoin.Position = UDim2.new(0, 8, 1, -50)
+confirmJoin.Text = "JOIN"
+confirmJoin.TextColor3 = Color3.new(1, 1, 1)
+confirmJoin.BackgroundColor3 = Color3.fromRGB(55, 145, 100)
+confirmJoin.Font = Enum.Font.GothamBold
+confirmJoin.TextSize = 15
+confirmJoin.ZIndex = 6
+confirmJoin.Parent = confirmPanel
+Instance.new("UICorner", confirmJoin).CornerRadius = UDim.new(0, 8)
+
+local confirmCancel = Instance.new("TextButton")
+confirmCancel.Size = UDim2.new(0.48, -6, 0, 42)
+confirmCancel.Position = UDim2.new(0.52, -2, 1, -50)
+confirmCancel.Text = "CANCEL"
+confirmCancel.TextColor3 = Color3.new(1, 1, 1)
+confirmCancel.BackgroundColor3 = Color3.fromRGB(105, 105, 120)
+confirmCancel.Font = Enum.Font.GothamBold
+confirmCancel.TextSize = 15
+confirmCancel.ZIndex = 6
+confirmCancel.Parent = confirmPanel
+Instance.new("UICorner", confirmCancel).CornerRadius = UDim.new(0, 8)
+
+local selectedJobId = nil
+
+confirmCancel.Activated:Connect(function()
+    selectedJobId = nil
+    confirmPanel.Visible = false
+end)
+
+confirmJoin.Activated:Connect(function()
+    if not selectedJobId then return end
+    local jobId = selectedJobId
+    selectedJobId = nil
+    confirmPanel.Visible = false
+    statusLabel.Text = "Requesting server transfer..."
+    requestJoin:FireServer(jobId)
+end)
 
 local isLoading = false
 
@@ -150,8 +214,12 @@ local function loadServers()
             if canJoin then
                 local jobId = server.JobId
                 button.Activated:Connect(function()
-                    statusLabel.Text = "Requesting server transfer..."
-                    requestJoin:FireServer(jobId)
+                    selectedJobId = jobId
+                    confirmText.Text = string.format(
+                        "Join this server? It currently has %d/%d players.",
+                        server.Playing, server.MaxPlayers
+                    )
+                    confirmPanel.Visible = true
                 end)
             end
         end
