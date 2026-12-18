@@ -20,6 +20,12 @@ local Config = {
         FrontTransparency = 0.7,
     },
 
+    ArenaExpansion = {
+        FirstCost = 50000000,
+        CostMultiplier = 1.5,
+        ScaleMultiplier = 1.15,
+    },
+
     Major1 = {
         UnlockCost = 250000,
         FirstMinorCost = 400000,
@@ -116,7 +122,19 @@ function Config.GetConveyorSpeedUpgradeCost(currentLevel)
     return math.floor(cost)
 end
 
--- Returns the cost of the next Arena Expansion purchase.\n-- Level 0 means the first purchase at ƀ50,000,000.\nfunction Config.GetArenaExpansionCost(currentLevel)\n    local level = math.max(0, math.floor(tonumber(currentLevel) or 0))\n    local cost = Config.ArenaExpansion.FirstCost\n        * (Config.ArenaExpansion.CostMultiplier ^ level)\n    if cost ~= cost or cost == math.huge or cost > 9e15 then\n        return nil\n    end\n    return math.floor(cost)\nend\n\n-- Returns the cost of the next Coin Acceleration Zone minor upgrade.
+-- Returns the cost of the next Arena Expansion purchase.
+-- Level 0 means the first purchase at ƀ50,000,000.
+function Config.GetArenaExpansionCost(currentLevel)
+    local level = math.max(0, math.floor(tonumber(currentLevel) or 0))
+    local cost = Config.ArenaExpansion.FirstCost
+        * (Config.ArenaExpansion.CostMultiplier ^ level)
+    if cost ~= cost or cost == math.huge or cost > 9e15 then
+        return nil
+    end
+    return math.floor(cost)
+end
+
+-- Returns the cost of the next Coin Acceleration Zone minor upgrade.
 function Config.GetMajor1MinorCost(currentLevel)
     local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
         Config.Major1.MaximumMinorLevel)
