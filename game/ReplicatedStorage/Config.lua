@@ -49,6 +49,23 @@ local Config = {
         LaneGap = 0.75,
     },
 
+    Major4 = {
+        UnlockCost = 950000000,
+        FirstMinorCost = 1200000000,
+        MinorCostMultiplier = 1.8,
+        MaximumMinorLevel = 5,
+        BaseChance = 0.20,
+        ChanceAfterMinor1 = 0.25,
+        ChanceAfterMinor3 = 0.30,
+        BaseLevelsPerStage = 1,
+        LevelsAfterMinor2 = 2,
+        LevelsAfterMinor4 = 3,
+        SecondStationAfterMinor5 = true,
+        StationSpacing = 4.5,
+        StationLength = 2.2,
+        StationHeight = 3.2,
+    },
+
     Conveyor = {
         Length = 28,
         Width = 3.9,
@@ -136,6 +153,15 @@ function Config.GetMajor3MinorCost(currentLevel)
     if level >= Config.Major3.MaximumMinorLevel then return nil end
     return math.floor(Config.Major3.FirstMinorCost
         * (Config.Major3.MinorCostMultiplier ^ level))
+end
+
+-- Returns the cost of the next Major 4 coin-level upgrader minor upgrade.
+function Config.GetMajor4MinorCost(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.Major4.MaximumMinorLevel)
+    if level >= Config.Major4.MaximumMinorLevel then return nil end
+    return math.floor(Config.Major4.FirstMinorCost
+        * (Config.Major4.MinorCostMultiplier ^ level))
 end
 
 -- Returns the cost of the next Auto Dispensing speed upgrade.
