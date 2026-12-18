@@ -66,19 +66,23 @@ function CoinColors.GetSize(level)
     return Vector3.new(dimensions[1], dimensions[2], dimensions[2])
 end
 
-local function applyTierEffects(coin, level, color)
-    local oldEffects = coin:FindFirstChild("CoinTierVFX")
-    if oldEffects then
-        oldEffects:Destroy()
+local function removeOldEffect(coin, name)
+    local oldEffect = coin:FindFirstChild(name)
+    if oldEffect then
+        oldEffect:Destroy()
     end
+end
+
+local function applyTierEffects(coin, level, color)
+    removeOldEffect(coin, "TierEffectAttachment")
+    removeOldEffect(coin, "TierGlow")
+    removeOldEffect(coin, "TierTrailStart")
+    removeOldEffect(coin, "TierTrailEnd")
+    removeOldEffect(coin, "TierTrail")
 
     if level < 16 then
         return
     end
-
-    local effects = Instance.new("Folder")
-    effects.Name = "CoinTierVFX"
-    effects.Parent = coin
 
     local attachment = Instance.new("Attachment")
     attachment.Name = "TierEffectAttachment"
@@ -98,7 +102,6 @@ local function applyTierEffects(coin, level, color)
         NumberSequenceKeypoint.new(1, 0),
     })
     particles.Parent = attachment
-    attachment.Parent = effects
 
     if level >= 20 then
         local light = Instance.new("PointLight")
@@ -106,19 +109,19 @@ local function applyTierEffects(coin, level, color)
         light.Color = color
         light.Brightness = level >= 23 and 1.8 or 1.1
         light.Range = level >= 23 and 10 or 7
-        light.Parent = effects
+        light.Parent = coin
     end
 
     if level >= 23 then
         local trailStart = Instance.new("Attachment")
         trailStart.Name = "TierTrailStart"
         trailStart.Position = Vector3.new(0, -coin.Size.Y * 0.45, 0)
-        trailStart.Parent = effects
+        trailStart.Parent = coin
 
         local trailEnd = Instance.new("Attachment")
         trailEnd.Name = "TierTrailEnd"
         trailEnd.Position = Vector3.new(0, coin.Size.Y * 0.45, 0)
-        trailEnd.Parent = effects
+        trailEnd.Parent = coin
 
         local trail = Instance.new("Trail")
         trail.Name = "TierTrail"
@@ -128,7 +131,7 @@ local function applyTierEffects(coin, level, color)
         trail.Lifetime = 0.22
         trail.MinLength = 0.1
         trail.LightEmission = 0.8
-        trail.Parent = effects
+        trail.Parent = coin
     end
 end
 
