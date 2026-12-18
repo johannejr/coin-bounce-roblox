@@ -94,7 +94,7 @@ local function applyMajor1(arena, owner)
             zone.Material = Enum.Material.Neon
             zone.Color = Color3.fromRGB(255, 45, 55)
             zone.Transparency = 0.58
-            zone.Size = Vector3.new(zoneLength, 0.08, laneBelt.Size.Z)
+            zone.Size = Vector3.new(zoneLength, 0.08 * expansionScale, laneBelt.Size.Z)
             zone.CFrame = laneBelt.CFrame
                 * CFrame.new(0, laneBelt.Size.Y / 2 + 0.045, 0)
             zone.Parent = conveyor
