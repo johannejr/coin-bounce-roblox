@@ -378,21 +378,26 @@ local function refresh()
         0,
         Config.Conveyor.MaximumSpeedUpgradeLevel
     )
-    local conveyorSpeed = Config.Conveyor.StartingSpeed
-        + conveyorSpeedLevel * Config.Conveyor.SpeedUpgradeIncrement
+    local conveyorSpeed = tonumber(targetArena and targetArena:GetAttribute("ConveyorSpeed"))
+        or (Config.Conveyor.StartingSpeed
+            + conveyorSpeedLevel * Config.Conveyor.SpeedUpgradeIncrement)
+    local conveyorSpeedMaximum = Config.Conveyor.MaximumSpeed
+        + ((targetArena and targetArena:GetAttribute("Major2Owned") == true)
+            and Config.Major2.MaximumMinorLevel or 0)
     local conveyorSpeedCost = Config.GetConveyorSpeedUpgradeCost(conveyorSpeedLevel)
 
     if conveyorSpeedCost then
         conveyorSpeedButton.Text = string.format(
-            "CONVEYOR %.0f/38 STUDS/S  •  ƀ%s",
+            "CONVEYOR %.0f/%d STUDS/S  •  ƀ%s",
             conveyorSpeed,
+            conveyorSpeedMaximum,
             formatNumber(conveyorSpeedCost)
         )
         conveyorSpeedButton.BackgroundColor3 = money.Value >= conveyorSpeedCost
             and Color3.fromRGB(55, 135, 175)
             or Color3.fromRGB(70, 80, 100)
     else
-        conveyorSpeedButton.Text = "CONVEYOR MAXED  •  38 STUDS/S"
+        conveyorSpeedButton.Text = "CONVEYOR MAXED  •  " .. tostring(conveyorSpeedMaximum) .. " STUDS/S"
         conveyorSpeedButton.BackgroundColor3 = Color3.fromRGB(75, 105, 135)
     end
 
@@ -530,6 +535,7 @@ player:GetAttributeChangedSignal("ConveyorSpeedLevel"):Connect(refresh)
 
 local lastTargetArena = nil
 local lastTargetLevel = nil
+local lastTargetMajor2 = nil
 local refreshElapsed = 0
 RunService.Heartbeat:Connect(function(deltaTime)
     refreshElapsed += deltaTime
@@ -538,9 +544,12 @@ RunService.Heartbeat:Connect(function(deltaTime)
 
     local targetArena = getTargetArena()
     local targetLevel = targetArena and targetArena:GetAttribute("ConveyorSpeedLevel")
-    if targetArena ~= lastTargetArena or targetLevel ~= lastTargetLevel then
+    local targetMajor2 = targetArena and targetArena:GetAttribute("Major2MinorLevel")
+    if targetArena ~= lastTargetArena or targetLevel ~= lastTargetLevel
+        or targetMajor2 ~= lastTargetMajor2 then
         lastTargetArena = targetArena
         lastTargetLevel = targetLevel
+        lastTargetMajor2 = targetMajor2
         refresh()
     end
 end)
