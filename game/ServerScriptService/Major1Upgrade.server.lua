@@ -98,7 +98,7 @@ local function applyMajor1(arena, owner)
             zone.Transparency = 0.58
             zone.Size = Vector3.new(zoneLength, 0.08 * expansionScale, laneBelt.Size.Z)
             zone.CFrame = laneBelt.CFrame
-                * CFrame.new(0, laneBelt.Size.Y / 2 + 0.045, 0)
+                * CFrame.new(0, laneBelt.Size.Y / 2 + 0.045 * expansionScale, 0)
             zone.Parent = conveyor
         end
     end
