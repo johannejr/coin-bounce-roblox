@@ -104,7 +104,7 @@ local function applyCapacity(arena, owner)
             local nearest = math.abs(zone.Position.Z - belt2.Position.Z)
                 < math.abs(zone.Position.Z - belt1.Position.Z) and belt2 or belt1
             zone.Size = Vector3.new(zone.Size.X, zone.Size.Y, width)
-            zone.CFrame = nearest.CFrame * CFrame.new(0, nearest.Size.Y / 2 + 0.045, 0)
+            zone.CFrame = nearest.CFrame * CFrame.new(0, nearest.Size.Y / 2 + 0.045 * expansionScale, 0)
         end
     end
     arena:SetAttribute("Major3Owned", true)
