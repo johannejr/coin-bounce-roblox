@@ -24,6 +24,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Payout pistons** — when a coin settles on a payout pad, only the pad or pads touching it retract and snap forward to relaunch it.
 - **Conveyor** — each arena has its own belt and guide rails, with independent coin movement.
 - **Shared Conveyor Speed upgrades** — a separate shared stat starts at 5 studs/s, adds 1 stud/s per purchase, and caps at 38 studs/s (33 upgrades). The first upgrade costs ƀ100,000; each next cost is multiplied by 1.8. The upgrade uses `UpgradeBase`, supports the existing visitor 1% / owner 99% cost split, and applies the same speed to all belt parts in an arena.
+- **Major 1: Coin Acceleration Zone** — unlocks after the first Conveyor Speed purchase and costs ƀ250,000. Its transparent red zone starts at 8 studs long and adds 2 studs/s while coins are inside. Five minor upgrades each add 1 stud/s and 2 studs of zone length; the first costs ƀ400,000 and later costs multiply by 1.8. Ownership and minor level are saved.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
 - **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
@@ -90,6 +91,8 @@ It currently stores:
 | `DispenseSpeedLevel` | Current dispensing-speed upgrade level (0–20) |
 | `InstantDispenseChanceUnlocked` | Whether the permanent 5% instant-extra-coin upgrade is owned |
 | `ConveyorSpeedLevel` | Shared Conveyor Speed upgrade level (0–33) |
+| `Major1Owned` | Whether the Coin Acceleration Zone is unlocked and purchased |
+| `Major1MinorLevel` | Coin Acceleration Zone minor upgrade level (0–5) |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -137,6 +140,7 @@ game/
     ConveyorBuilder.server.lua
     ConveyorMotion.server.lua
     ConveyorSpeedUpgrade.server.lua
+    Major1Upgrade.server.lua
     DispenserBuilder.server.lua
     PayoutSystem.server.lua
     PlayerData.server.lua
@@ -144,6 +148,7 @@ game/
   StarterPlayer/
     StarterPlayerScripts/
       CoinBounceHUD.client.lua
+      Major1UpgradeHUD.client.lua
 docs/
   GAMEPLAY.md
 ```
