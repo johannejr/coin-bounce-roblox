@@ -31,6 +31,34 @@ end
 local nextSlot = 0
 local playerArenas = {}
 local ARENAS_PER_RING = 12
+local SLOT_GAP = 100
+
+-- Reserve space using the template's true horizontal bounding radius at maximum scale.
+-- A circular reservation is conservative even after each arena is rotated toward the hub.
+local templatePivot = template:GetPivot()
+local boundsCFrame, boundsSize = template:GetBoundingBox()
+local maximumBaseRadius = 0
+for _, xSign in ipairs({-1, 1}) do
+    for _, ySign in ipairs({-1, 1}) do
+        for _, zSign in ipairs({-1, 1}) do
+            local corner = boundsCFrame:PointToWorldSpace(Vector3.new(
+                boundsSize.X * 0.5 * xSign,
+                boundsSize.Y * 0.5 * ySign,
+                boundsSize.Z * 0.5 * zSign
+            ))
+            local localCorner = templatePivot:PointToObjectSpace(corner)
+            maximumBaseRadius = math.max(
+                maximumBaseRadius,
+                Vector2.new(localCorner.X, localCorner.Z).Magnitude
+            )
+        end
+    end
+end
+
+local maximumArenaRadius = maximumBaseRadius * Config.ArenaExpansion.MaximumScale
+local minimumCenterSpacing = maximumArenaRadius * 2 + SLOT_GAP
+local ringStep = minimumCenterSpacing
+local firstRingRadius = minimumCenterSpacing / (2 * math.sin(math.pi / ARENAS_PER_RING))
 
 local layoutChanged = ServerStorage:FindFirstChild("ArenaExpansionLayoutChanged")
 if not layoutChanged then
@@ -40,26 +68,39 @@ if not layoutChanged then
 end
 
 local function getArenaCFrame(slot)
-    local maxDiameter = 56
-    for _, existing in ipairs(arenasFolder:GetChildren()) do
-        if existing:IsA("Model") then
-            local _, size = existing:GetBoundingBox()
-            maxDiameter = math.max(maxDiameter, size.X, size.Z)
-        end
-    end
-
-    local gap = 18
-    local ringRadius = math.max(85,
-        (maxDiameter + gap) / (2 * math.sin(math.pi / ARENAS_PER_RING)))
     local ringIndex = math.floor((slot - 1) / ARENAS_PER_RING)
     local slotInRing = (slot - 1) % ARENAS_PER_RING
     local angle = slotInRing * (2 * math.pi / ARENAS_PER_RING)
+    local ringRadius = firstRingRadius + ringIndex * ringStep
     local position = Vector3.new(
-        math.cos(angle) * (ringRadius + ringIndex * (maxDiameter + gap)),
+        math.cos(angle) * ringRadius,
         0,
-        math.sin(angle) * (ringRadius + ringIndex * (maxDiameter + gap))
+        math.sin(angle) * ringRadius
     )
     return CFrame.lookAt(position, Vector3.new(0, 0, 0))
+end
+
+local function createReturnPortal(arena)
+    local pivot = arena:GetPivot()
+    local portal = Instance.new("Part")
+    portal.Name = "ArenaReturnPortal"
+    portal.Size = Vector3.new(8, 1, 8)
+    portal.CFrame = pivot * CFrame.new(0, 0.5, -18)
+    portal.Anchored = true
+    portal.CanCollide = true
+    portal.Material = Enum.Material.Neon
+    portal.Color = Color3.fromRGB(70, 170, 255)
+    portal:SetAttribute("DoNotScaleSize", true)
+    portal.Parent = arena
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name = "ArenaReturnPrompt"
+    prompt.ActionText = "Return to Hub"
+    prompt.ObjectText = "Central Hub"
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 14
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = portal
 end
 
 local function repositionAllArenas()
@@ -159,6 +200,7 @@ local function createArena(player)
     arena:SetAttribute("ArenaExpansionAppliedLevel", expansionLevel)
     arena:SetAttribute("ArenaExpansionReady", true)
     arena.Parent = arenasFolder
+    createReturnPortal(arena)
     applyOwnerIdentity(player, arena)
 
     local coins = Instance.new("Folder")
@@ -193,4 +235,4 @@ for _, player in ipairs(Players:GetPlayers()) do
     task.spawn(createArena, player)
 end
 
-print("Per-player arena provisioner is ready.")
+print(string.format(\n    "Per-player arena provisioner ready. Max-scale radius %.1f studs; minimum centre spacing %.1f studs; first ring radius %.1f studs.",\n    maximumArenaRadius, minimumCenterSpacing, firstRingRadius\n))
