@@ -27,7 +27,8 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Major 1: Coin Acceleration Zone** — unlocks after the first Conveyor Speed purchase and costs ƀ250,000. Its transparent red zone starts at 8 studs long and adds 2 studs/s while coins are inside. Five minor upgrades each add 1 stud/s and 2 studs of zone length; the first costs ƀ400,000 and later costs multiply by 1.8. Ownership and minor level are saved.
 - **Major 2: Second Conveyor Lane** — unlocks after all five Major 1 minor upgrades and costs ƀ5,500,000. Adds a parallel second belt with its own guide rails. Both lanes share the same speed. Five minor upgrades add 1 stud/s to both lanes; the first costs ƀ6,400,000 and later costs multiply by 1.8. Major 1 acceleration zones are also created over both lanes.
 - **Major 3: Capacity Increase** — unlocks after all five Major 2 minor upgrades and costs ƀ70,000,000. Five minor upgrades each widen both conveyor belts by 0.5 studs, from 3.9 to 6.4 studs per belt; the first costs ƀ80,000,000 and later costs multiply by 1.8. Guide rails, lane spacing, and acceleration-zone widths are adjusted with the belts. Ownership and minor level are saved.
-- **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Every purchase expands the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by 15%. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.\n- **Major 4: Coin Level Upgrader** — unlocks after all five Major 3 minor upgrades and costs ƀ950,000,000. Coins passing the first upgrader have a 20% chance to gain one level. Minor 4.1 raises the chance to 25%, 4.2 raises the successful gain to +2 levels, 4.3 raises the chance to 30%, 4.4 raises the gain to +3 levels, and 4.5 adds a second upgrader stage. One 30% roll controls both stages, so a successful coin receives both +3 level gains. The stations work on both conveyor lanes; ownership and minor level are saved.
+- **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Every purchase expands the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by 15%. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.
+- **Major 4: Coin Level Upgrader** — unlocks after all five Major 3 minor upgrades and costs ƀ950,000,000. Coins passing the first upgrader have a 20% chance to gain one level. Minor 4.1 raises the chance to 25%, 4.2 raises the successful gain to +2 levels, 4.3 raises the chance to 30%, 4.4 raises the gain to +3 levels, and 4.5 adds a second upgrader stage. One 30% roll controls both stages, so a successful coin receives both +3 level gains. The stations work on both conveyor lanes; ownership and minor level are saved.
 - **Dispenser and queue** — each player has a separate purchase pad and dispenser queue; coins wait if that player's outlet is occupied.
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
 - **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
@@ -101,7 +102,8 @@ It currently stores:
 | `Major3Owned` | Whether Capacity Increase is unlocked |
 | `Major3MinorLevel` | Conveyor width upgrade level (0–5) |
 | `Major4Owned` | Whether Coin Level Upgrader is unlocked |
-| `Major4MinorLevel` | Coin Level Upgrader minor level (0–5) |\n| `ArenaExpansionLevel` | Number of 15% arena expansions purchased |
+| `Major4MinorLevel` | Coin Level Upgrader minor level (0–5) |
+| `ArenaExpansionLevel` | Number of 15% arena expansions purchased |
 
 The rebirth boost is recalculated from the saved rebirth count when data loads. The current script attempts to load and save data up to three times and autosaves approximately every 60 seconds.
 
@@ -163,7 +165,8 @@ game/
       Major1UpgradeHUD.client.lua
       Major2UpgradeHUD.client.lua
       Major3UpgradeHUD.client.lua
-      Major4UpgradeHUD.client.lua\n      ArenaExpansionHUD.client.lua
+      Major4UpgradeHUD.client.lua
+      ArenaExpansionHUD.client.lua
 docs/
   GAMEPLAY.md
 ```
