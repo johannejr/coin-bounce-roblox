@@ -73,7 +73,8 @@ local function applySpeed(arena, owner)
     if not conveyor then return end
 
     for _, descendant in ipairs(conveyor:GetDescendants()) do
-        if descendant:IsA("BasePart") and descendant.Name == "Belt" then
+        if descendant:IsA("BasePart")
+            and (descendant.Name == "Belt" or descendant.Name == "Belt_2") then
             descendant:SetAttribute("Speed", speed)
         end
     end
