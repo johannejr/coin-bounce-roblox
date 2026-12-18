@@ -5,7 +5,8 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage:WaitForChild("Config"))\nlocal ExpansionUtil = require(ReplicatedStorage:WaitForChild("ArenaExpansionUtil"))
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local ExpansionUtil = require(ReplicatedStorage:WaitForChild("ArenaExpansionUtil"))
 local template = workspace:WaitForChild("Arena")
 
 -- Wait until all template-building scripts have finished their work.
@@ -27,24 +28,55 @@ if not arenasFolder then
     arenasFolder.Parent = workspace
 end
 
-local templateRadius = Config.Arena.Radius
-local ARENA_RING_RADIUS = 85
 local nextSlot = 0
 local playerArenas = {}
-
 local ARENAS_PER_RING = 12
+
+local layoutChanged = ServerStorage:FindFirstChild("ArenaExpansionLayoutChanged")
+if not layoutChanged then
+    layoutChanged = Instance.new("BindableEvent")
+    layoutChanged.Name = "ArenaExpansionLayoutChanged"
+    layoutChanged.Parent = ServerStorage
+end
+
 local function getArenaCFrame(slot)
+    local maxDiameter = 56
+    for _, existing in ipairs(arenasFolder:GetChildren()) do
+        if existing:IsA("Model") then
+            local _, size = existing:GetBoundingBox()
+            maxDiameter = math.max(maxDiameter, size.X, size.Z)
+        end
+    end
+
+    local gap = 18
+    local ringRadius = math.max(85,
+        (maxDiameter + gap) / (2 * math.sin(math.pi / ARENAS_PER_RING)))
     local ringIndex = math.floor((slot - 1) / ARENAS_PER_RING)
     local slotInRing = (slot - 1) % ARENAS_PER_RING
     local angle = slotInRing * (2 * math.pi / ARENAS_PER_RING)
-    local ringRadius = ARENA_RING_RADIUS + ringIndex * 55
     local position = Vector3.new(
-        math.cos(angle) * ringRadius,
+        math.cos(angle) * (ringRadius + ringIndex * (maxDiameter + gap)),
         0,
-        math.sin(angle) * ringRadius
+        math.sin(angle) * (ringRadius + ringIndex * (maxDiameter + gap))
     )
     return CFrame.lookAt(position, Vector3.new(0, 0, 0))
 end
+
+local function repositionAllArenas()
+    for player, arena in pairs(playerArenas) do
+        if arena.Parent == arenasFolder then
+            local oldPivot = arena:GetPivot()
+            local newPivot = getArenaCFrame(arena:GetAttribute("ArenaSlot") or 1)
+            local delta = newPivot * oldPivot:Inverse()
+            arena:PivotTo(newPivot)
+            if player.Character and player.Character.Parent then
+                player.Character:PivotTo(delta * player.Character:GetPivot())
+            end
+        end
+    end
+end
+
+layoutChanged.Event:Connect(repositionAllArenas)
 
 local function placeCharacter(player, character)
     local arena = playerArenas[player]
@@ -94,13 +126,33 @@ local function createArena(player)
         return playerArenas[player]
     end
 
+    while player.Parent == Players and player:GetAttribute("DataLoaded") ~= true do
+        task.wait(0.1)
+    end
+    if player.Parent ~= Players then return nil end
+
     nextSlot += 1
     local arena = template:Clone()
     arena.Name = "Arena_" .. player.UserId
     arena:SetAttribute("OwnerUserId", player.UserId)
     arena:SetAttribute("OwnerName", player.Name)
-    arena.Parent = arenasFolder
+    arena:SetAttribute("ArenaSlot", nextSlot)
+
+    local expansionLevel = math.max(0,
+        math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0))
+    local expansionScale = Config.ArenaExpansion.ScaleMultiplier ^ expansionLevel
+    arena:SetAttribute("ArenaExpansionLevel", expansionLevel)
+    arena:SetAttribute("ArenaExpansionScale", expansionScale)
+    arena:SetAttribute("ArenaExpansionAppliedLevel", 0)
+    arena:SetAttribute("ArenaExpansionReady", false)
+
     arena:PivotTo(getArenaCFrame(nextSlot))
+    for _ = 1, expansionLevel do
+        ExpansionUtil.ScaleArena(arena, Config.ArenaExpansion.ScaleMultiplier)
+    end
+    arena:SetAttribute("ArenaExpansionAppliedLevel", expansionLevel)
+    arena:SetAttribute("ArenaExpansionReady", true)
+    arena.Parent = arenasFolder
     applyOwnerIdentity(player, arena)
 
     local coins = Instance.new("Folder")
@@ -109,6 +161,7 @@ local function createArena(player)
 
     playerArenas[player] = arena
     player:SetAttribute("ArenaName", arena.Name)
+    repositionAllArenas()
 
     player.CharacterAdded:Connect(function(character)
         task.defer(placeCharacter, player, character)
