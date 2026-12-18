@@ -20,6 +20,17 @@ local Config = {
         FrontTransparency = 0.7,
     },
 
+    Major1 = {
+        UnlockCost = 250000,
+        FirstMinorCost = 400000,
+        MinorCostMultiplier = 1.8,
+        MaximumMinorLevel = 5,
+        StartingBoost = 2,
+        BoostPerMinor = 1,
+        StartingZoneLength = 8,
+        ZoneLengthPerMinor = 2,
+    },
+
     Conveyor = {
         Length = 28,
         Width = 3.9,
@@ -68,6 +79,21 @@ function Config.GetConveyorSpeedUpgradeCost(currentLevel)
         * (Config.Conveyor.SpeedUpgradeCostMultiplier ^ level)
 
     return math.floor(cost)
+end
+
+-- Returns the cost of unlocking the Coin Acceleration Zone.
+function Config.GetMajor1MinorCost(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.Major1.MaximumMinorLevel)
+
+    if level >= Config.Major1.MaximumMinorLevel then
+        return nil
+    end
+
+    return math.floor(
+        Config.Major1.FirstMinorCost
+            * (Config.Major1.MinorCostMultiplier ^ level)
+    )
 end
 
 -- Returns the cost of the next Auto Dispensing speed upgrade.
