@@ -147,8 +147,8 @@ local function createArena(player)
     arena:SetAttribute("ArenaExpansionReady", false)
 
     arena:PivotTo(getArenaCFrame(nextSlot))
-    for _ = 1, expansionLevel do
-        ExpansionUtil.ScaleArena(arena, Config.ArenaExpansion.ScaleMultiplier)
+    if expansionLevel > 0 then
+        ExpansionUtil.ScaleArena(arena, expansionScale)
     end
     arena:SetAttribute("ArenaExpansionAppliedLevel", expansionLevel)
     arena:SetAttribute("ArenaExpansionReady", true)
