@@ -75,28 +75,31 @@ local function applyMajor1(arena, owner)
     local belt = conveyor and conveyor:FindFirstChild("Belt")
     if not conveyor or not belt or not belt:IsA("BasePart") then return end
 
-    local zone = conveyor:FindFirstChild("CoinAccelerationZone")
-    if not owned then
-        if zone then zone:Destroy() end
-        return
+    for _, child in ipairs(conveyor:GetChildren()) do
+        if child.Name == "CoinAccelerationZone" then
+            child:Destroy()
+        end
     end
+    if not owned then return end
 
-    if not zone then
-        zone = Instance.new("Part")
-        zone.Name = "CoinAccelerationZone"
-        zone.Anchored = true
-        zone.CanCollide = false
-        zone.CanTouch = false
-        zone.CanQuery = false
-        zone.CastShadow = false
-        zone.Material = Enum.Material.Neon
-        zone.Color = Color3.fromRGB(255, 45, 55)
-        zone.Transparency = 0.58
-        zone.Parent = conveyor
+    for _, laneBelt in ipairs(conveyor:GetChildren()) do
+        if laneBelt:IsA("BasePart") and laneBelt.Name == "Belt" then
+            local zone = Instance.new("Part")
+            zone.Name = "CoinAccelerationZone"
+            zone.Anchored = true
+            zone.CanCollide = false
+            zone.CanTouch = false
+            zone.CanQuery = false
+            zone.CastShadow = false
+            zone.Material = Enum.Material.Neon
+            zone.Color = Color3.fromRGB(255, 45, 55)
+            zone.Transparency = 0.58
+            zone.Size = Vector3.new(zoneLength, 0.08, laneBelt.Size.Z)
+            zone.CFrame = laneBelt.CFrame
+                * CFrame.new(0, laneBelt.Size.Y / 2 + 0.045, 0)
+            zone.Parent = conveyor
+        end
     end
-
-    zone.Size = Vector3.new(zoneLength, 0.08, belt.Size.Z)
-    zone.CFrame = belt.CFrame * CFrame.new(0, belt.Size.Y / 2 + 0.045, 0)
 end
 
 local function syncArena(arena, owner)
