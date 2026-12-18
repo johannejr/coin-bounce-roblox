@@ -24,7 +24,7 @@ end
 local gui = make("ScreenGui", {Name="Major3UpgradeHUD", ResetOnSpawn=false,
     ZIndexBehavior=Enum.ZIndexBehavior.Sibling}, player:WaitForChild("PlayerGui"))
 local toggle = make("TextButton", {AnchorPoint=Vector2.new(0,0.5),
-    Position=UDim2.new(0,0.5,0), Size=UDim2.fromOffset(48,104),
+    Position=UDim2.new(0,0,0.5,0), Size=UDim2.fromOffset(48,104),
     BackgroundColor3=Color3.fromRGB(105,85,155), BorderSizePixel=0,
     Font=Enum.Font.GothamBold, Text="CAPACITY\nUPGRADES", TextColor3=Color3.new(1,1,1),
     TextSize=11, TextWrapped=true}, gui)
