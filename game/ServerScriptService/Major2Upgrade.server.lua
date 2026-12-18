@@ -102,7 +102,7 @@ local function createAccelerationZone(conveyor, belt, owner, arena)
     zone.Transparency = 0.58
     local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
     zone.Size = Vector3.new(length * expansionScale, 0.08 * expansionScale, belt.Size.Z)
-    zone.CFrame = belt.CFrame * CFrame.new(0, belt.Size.Y / 2 + 0.045, 0)
+    zone.CFrame = belt.CFrame * CFrame.new(0, belt.Size.Y / 2 + 0.045 * expansionScale, 0)
     zone.Parent = conveyor
 end
 
