@@ -133,7 +133,7 @@ local function purchase(player)
     end
     arenaLocks[arena] = true
 
-    local success, reason = pcall(function()
+    local callSucceeded, purchased, reason = pcall(function()
         if not checkPermission:Invoke(player, owner.UserId, "UpgradeBase") then
             return false, "no_permission"
         end
@@ -162,9 +162,9 @@ local function purchase(player)
 
     arenaLocks[arena] = nil
 
-    if not success or reason ~= "purchased" then
-        if not success then
-            warn("Conveyor speed purchase failed: " .. tostring(reason))
+    if not callSucceeded or purchased ~= true then
+        if not callSucceeded then
+            warn("Conveyor speed purchase errored: " .. tostring(purchased))
         end
         purchaseFeedback:FireClient(player, "failed", "GUI")
         return
