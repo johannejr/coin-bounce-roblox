@@ -176,8 +176,7 @@ local function refresh()
             and "Unlocked for purchase after your first Conveyor Speed upgrade."
             or "Purchase your first Conveyor Speed upgrade to unlock this major."
         majorButton.Text = "UNLOCK ZONE  •  ƀ" .. formatNumber(Config.Major1.UnlockCost)
-        majorButton.Active = unlockedBySpeed
-            and (ownerId == player.UserId or money.Value >= Config.Major1.UnlockCost)
+        majorButton.Active = unlockedBySpeed and ownerId ~= nil
         majorButton.BackgroundColor3 = majorButton.Active
             and Color3.fromRGB(155, 65, 75)
             or Color3.fromRGB(75, 75, 85)
@@ -200,7 +199,7 @@ local function refresh()
             "MINOR %d  •  +1 SPEED / +2 LENGTH  •  ƀ%s",
             minorLevel + 1, formatNumber(cost)
         )
-        minorButton.Active = ownerId == player.UserId or money.Value >= cost
+        minorButton.Active = ownerId ~= nil
         minorButton.BackgroundColor3 = minorButton.Active
             and Color3.fromRGB(75, 105, 155)
             or Color3.fromRGB(75, 75, 85)
