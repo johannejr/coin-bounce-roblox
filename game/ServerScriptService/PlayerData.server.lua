@@ -103,6 +103,12 @@ local function loadPlayer(player)
             0,
             Config.Major3.MaximumMinorLevel
         ))
+        player:SetAttribute("Major4Owned", savedData.Major4Owned == true)
+        player:SetAttribute("Major4MinorLevel", math.clamp(
+            math.floor(tonumber(savedData.Major4MinorLevel) or 0),
+            0,
+            Config.Major4.MaximumMinorLevel
+        ))
     else
         player:SetAttribute(
             "AutoDispensingUnlocked",
@@ -116,6 +122,8 @@ local function loadPlayer(player)
         player:SetAttribute("Major2MinorLevel", 0)
         player:SetAttribute("Major3Owned", false)
         player:SetAttribute("Major3MinorLevel", 0)
+        player:SetAttribute("Major4Owned", false)
+        player:SetAttribute("Major4MinorLevel", 0)
     end
 
     local conveyorSpeedLevel = math.clamp(
@@ -175,6 +183,12 @@ local function savePlayer(player)
             math.floor(tonumber(player:GetAttribute("Major3MinorLevel")) or 0),
             0,
             Config.Major3.MaximumMinorLevel
+        ),
+        Major4Owned = player:GetAttribute("Major4Owned") == true,
+        Major4MinorLevel = math.clamp(
+            math.floor(tonumber(player:GetAttribute("Major4MinorLevel")) or 0),
+            0,
+            Config.Major4.MaximumMinorLevel
         ),
     }
 
