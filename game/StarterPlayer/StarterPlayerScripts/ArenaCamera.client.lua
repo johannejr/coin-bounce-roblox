@@ -13,8 +13,12 @@ local mode = "Player"
 local orbitAngle = 0
 local orbitElevation = math.rad(24)
 local orbitDistance = 100
+local orbitMinDistance = 30
 local orbitTarget = Vector3.zero
 local orbitDragging = false
+local freeLookDragging = false
+local freePitch = 0
+local freeYaw = 0
 local freeCFrame = CFrame.new()
 local freeSpeed = 80
 local held = {}
@@ -136,7 +140,8 @@ local function startOrbit()
     orbitTarget = boxCF.Position
     local radius = size.Magnitude * 0.5
     local fov = math.rad(camera.FieldOfView)
-    orbitDistance = math.max(30, radius / math.tan(fov * 0.5) * 1.12)
+    orbitMinDistance = math.max(30, radius / math.tan(fov * 0.5) * 1.12)
+    orbitDistance = orbitMinDistance
     orbitAngle = 0
     orbitElevation = math.rad(24)
     mode = "Orbit"
@@ -150,6 +155,9 @@ local function startFreecam()
     local root = character and character:FindFirstChild("HumanoidRootPart")
     freeCFrame = camera.CFrame
     if root and mode == "Player" then freeCFrame = root.CFrame * CFrame.new(0, 5, 14) end
+    local look = freeCFrame.LookVector
+    freeYaw = math.atan2(-look.X, -look.Z)
+    freePitch = math.asin(math.clamp(look.Y, -1, 1))
     mode = "Freecam"
     camera.CameraType = Enum.CameraType.Scriptable
     speedPanel.Visible = true
@@ -198,7 +206,11 @@ UIS.InputBegan:Connect(function(input, processed)
     elseif input.KeyCode == Enum.KeyCode.R then
         restorePlayerCamera()
     elseif mode == "Freecam" then
-        held[input.KeyCode] = true
+        if input.UserInputType == Enum.UserInputType.MouseButton2 then
+            freeLookDragging = true
+        else
+            held[input.KeyCode] = true
+        end
     elseif mode == "Orbit" and input.UserInputType == Enum.UserInputType.MouseButton2 then
         orbitDragging = true
     end
@@ -206,17 +218,27 @@ end)
 
 UIS.InputEnded:Connect(function(input)
     held[input.KeyCode] = nil
-    if input.UserInputType == Enum.UserInputType.MouseButton2 then orbitDragging = false end
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
+        orbitDragging = false
+        freeLookDragging = false
+    end
 end)
 
 UIS.InputChanged:Connect(function(input)
-    if mode == "Orbit" then
+    if mode == "Freecam" and input.UserInputType == Enum.UserInputType.MouseMovement and freeLookDragging then
+        freeYaw -= input.Delta.X * 0.0025
+        freePitch = math.clamp(freePitch - input.Delta.Y * 0.0025,
+            math.rad(-85), math.rad(85))
+        freeCFrame = CFrame.new(freeCFrame.Position)
+            * CFrame.Angles(0, freeYaw, 0)
+            * CFrame.Angles(freePitch, 0, 0)
+    elseif mode == "Orbit" then
         if input.UserInputType == Enum.UserInputType.MouseMovement and orbitDragging then
             orbitAngle -= input.Delta.X * 0.008
             orbitElevation = math.clamp(orbitElevation + input.Delta.Y * 0.006,
                 math.rad(-75), math.rad(75))
         elseif input.UserInputType == Enum.UserInputType.MouseWheel then
-            orbitDistance = math.max(20, orbitDistance * (1 - input.Position.Z * 0.12))
+            orbitDistance = math.max(orbitMinDistance, orbitDistance * (1 - input.Position.Z * 0.12))
         elseif input.UserInputType == Enum.UserInputType.Touch then
             orbitAngle -= input.Delta.X * 0.008
             orbitElevation = math.clamp(orbitElevation + input.Delta.Y * 0.006,
