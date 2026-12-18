@@ -29,7 +29,7 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Chute** — each arena has its own enclosed sloped chute, with gradual coin rotation and an inward exit boost.
 - **Coin shop logic** — supports GUI and physical-pad purchases in the player's own arena or a permitted visitor's arena. Visitor purchases require `UpgradeBase` and use the 1% / 99% cost split.
 - **Rebirth logic** — validates rebirth requirements, awards a rebirth bonus, updates the rebirth boost, and removes only the requesting player's coins.
-- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, dispensing-speed upgrade level, and shared Conveyor Speed upgrade level.
+- **Player data saving** — saves and loads Bouncee Bucks (stored internally as `Money`), rebirth count, the Auto Dispensing unlock, dispensing-speed upgrade level, shared Conveyor Speed upgrade level, and Major 1 ownership/minor level.
 - **Basic player HUD** — displays the live balance, rebirth count, and coin boost; includes mobile-friendly coin purchase, rebirth, Auto Dispensing, dispensing-speed, instant-chance, and shared Conveyor Speed controls.
 - **Purchase feedback** — shows green success, red failure, or amber queued messages above the GUI purchase button or the player's physical purchase pad. Queued purchases receive a success message when their coin is eventually spawned.
 - **Auto Dispensing** — unlocks at 5 rebirths, can be toggled on/off, and automatically purchases coins through the same per-player queue. It stops when the player cannot afford the next coin.
