@@ -137,11 +137,13 @@ The arena clones are arranged around the centre in circular rings. This is an in
 game/
   ReplicatedStorage/
     Config.lua
+    ArenaExpansionUtil.lua
     CoinColors.lua
     CoinFactory.lua
   ServerScriptService/
     ArenaBuilder.server.lua
     ArenaProvisioner.server.lua
+    ArenaExpansion.server.lua
     ChuteBuilder.server.lua
     CoinMerge.server.lua
     CoinPhysics.server.lua
