@@ -109,8 +109,11 @@ local function loadPlayer(player)
             0,
             Config.Major4.MaximumMinorLevel
         ))
-        player:SetAttribute("ArenaExpansionLevel", math.max(0,
-            math.floor(tonumber(savedData.ArenaExpansionLevel) or 0)))
+        player:SetAttribute("ArenaExpansionLevel", math.clamp(
+            math.floor(tonumber(savedData.ArenaExpansionLevel) or 0),
+            0,
+            Config.ArenaExpansion.MaximumLevel
+        ))
     else
         player:SetAttribute(
             "AutoDispensingUnlocked",
@@ -193,8 +196,11 @@ local function savePlayer(player)
             0,
             Config.Major4.MaximumMinorLevel
         ),
-        ArenaExpansionLevel = math.max(0,
-            math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0)),
+        ArenaExpansionLevel = math.clamp(
+            math.floor(tonumber(player:GetAttribute("ArenaExpansionLevel")) or 0),
+            0,
+            Config.ArenaExpansion.MaximumLevel
+        ),
     }
 
     local key = "Player_" .. player.UserId
