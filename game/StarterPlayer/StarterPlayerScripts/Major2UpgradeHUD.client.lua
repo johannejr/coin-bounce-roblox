@@ -165,7 +165,7 @@ local function refresh()
     local cost = Config.GetMajor2MinorCost(level)
     local baseSpeed = tonumber(arena:GetAttribute("ConveyorSpeed"))
         or Config.Conveyor.StartingSpeed
-    local totalSpeed = baseSpeed + level * Config.Major2.SpeedPerMinor
+    local totalSpeed = baseSpeed
 
     if not owned then
         details.Text = prerequisiteMet
