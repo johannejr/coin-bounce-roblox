@@ -34,6 +34,19 @@ RunService.Heartbeat:Connect(function()
                 for _, coin in ipairs(coins:GetChildren()) do
                     if coin:IsA("BasePart") and coin.Name == "Coin" and not coin.Anchored
                         and isOnBelt(coin, belt) then
+                        local localPosition = belt.CFrame:PointToObjectSpace(coin.Position)
+                        local major1Owned = arena:GetAttribute("Major1Owned") == true
+                        local zoneLength = tonumber(arena:GetAttribute("Major1ZoneLength"))
+                            or Config.Major1.StartingZoneLength
+                        local boost = major1Owned
+                            and (tonumber(arena:GetAttribute("Major1Boost"))
+                                or Config.Major1.StartingBoost)
+                            or 0
+
+                        if major1Owned and math.abs(localPosition.X) <= zoneLength / 2 then
+                            speed += boost
+                        end
+
                         local velocity = coin.AssemblyLinearVelocity
                         coin.AssemblyLinearVelocity = Vector3.new(speed, velocity.Y, velocity.Z)
                     end
