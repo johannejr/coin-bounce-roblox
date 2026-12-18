@@ -1,5 +1,5 @@
 -- ArenaExpansion.server.lua
--- Purchases and applies the standalone, infinitely repeatable Arena Expansion upgrade.
+-- Purchases and applies the standalone Arena Expansion upgrade, capped at 100x.
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -76,8 +76,14 @@ local function purchase(player)
             return false
         end
 
-        local newLevel = level + 1
-        if not ExpansionUtil.ScaleArena(arena, Config.ArenaExpansion.ScaleMultiplier) then
+        local newLevel = math.min(level + 1, Config.ArenaExpansion.MaximumLevel)
+        local currentScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
+        local newScale = math.min(
+            currentScale * Config.ArenaExpansion.ScaleMultiplier,
+            Config.ArenaExpansion.MaximumScale
+        )
+        local scaleFactor = newScale / currentScale
+        if not ExpansionUtil.ScaleArena(arena, scaleFactor) then
             return false
         end
 
@@ -86,7 +92,7 @@ local function purchase(player)
         arena:SetAttribute("ArenaExpansionAppliedLevel", newLevel)
         arena:SetAttribute(
             "ArenaExpansionScale",
-            Config.ArenaExpansion.ScaleMultiplier ^ newLevel
+            newScale
         )
 
         layoutChanged:Fire()
