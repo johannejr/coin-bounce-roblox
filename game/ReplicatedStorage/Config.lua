@@ -25,7 +25,7 @@ local Config = {
         CostMultiplier = 1.5,
         ScaleMultiplier = 1.15,
         MaximumScale = 100,
-        MaximumLevel = 34,
+        MaximumLevel = 33,
     },
 
     Major1 = {
