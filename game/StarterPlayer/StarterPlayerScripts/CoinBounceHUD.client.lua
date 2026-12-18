@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
@@ -325,6 +326,29 @@ local cancelButton = create("TextButton", {
 }, confirmation)
 create("UICorner", {CornerRadius = UDim.new(0, 9)}, cancelButton)
 
+local function getTargetArena()
+    local arenas = workspace:FindFirstChild("PlayerArenas")
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+
+    if arenas and root then
+        for _, arena in ipairs(arenas:GetChildren()) do
+            if arena:IsA("Model") then
+                local boxCFrame, boxSize = arena:GetBoundingBox()
+                local point = boxCFrame:PointToObjectSpace(root.Position)
+                local half = boxSize / 2
+                if math.abs(point.X) <= half.X + 3
+                    and math.abs(point.Y) <= half.Y + 5
+                    and math.abs(point.Z) <= half.Z + 3 then
+                    return arena
+                end
+            end
+        end
+    end
+
+    return arenas and arenas:FindFirstChild("Arena_" .. player.UserId)
+end
+
 local function refresh()
     local boost = tonumber(player:GetAttribute("RebirthBoost")) or Config.GetRebirthBoost(rebirths.Value)
     local loaded = player:GetAttribute("DataLoaded") == true
@@ -343,8 +367,14 @@ local function refresh()
     local minInterval, maxInterval = Config.GetDispenseInterval(speedLevel)
     local speedCost = Config.GetDispenseSpeedUpgradeCost(speedLevel)
     local instantBought = player:GetAttribute("InstantDispenseChanceUnlocked") == true
+    local targetArena = getTargetArena()
+    local targetOwnerUserId = targetArena and tonumber(targetArena:GetAttribute("OwnerUserId"))
+    local isVisitorUpgrade = targetOwnerUserId ~= nil and targetOwnerUserId ~= player.UserId
     local conveyorSpeedLevel = math.clamp(
-        math.floor(tonumber(player:GetAttribute("ConveyorSpeedLevel")) or 0),
+        math.floor(tonumber(
+            targetArena and targetArena:GetAttribute("ConveyorSpeedLevel")
+                or player:GetAttribute("ConveyorSpeedLevel")
+        ) or 0),
         0,
         Config.Conveyor.MaximumSpeedUpgradeLevel
     )
@@ -420,7 +450,7 @@ local function refresh()
     instantButton.Active = loaded and unlocked and not instantBought
         and money.Value >= Config.AutoDispensing.InstantDispenseChanceCost
     conveyorSpeedButton.Active = loaded and conveyorSpeedCost ~= nil
-        and money.Value >= conveyorSpeedCost
+        and (isVisitorUpgrade or money.Value >= conveyorSpeedCost)
 
     buyButton.Active = loaded and money.Value >= Config.Coin.SpawnCost
     buyButton.AutoButtonColor = buyButton.Active
@@ -497,6 +527,23 @@ player:GetAttributeChangedSignal("AutoDispensingEnabled"):Connect(refresh)
 player:GetAttributeChangedSignal("DispenseSpeedLevel"):Connect(refresh)
 player:GetAttributeChangedSignal("InstantDispenseChanceUnlocked"):Connect(refresh)
 player:GetAttributeChangedSignal("ConveyorSpeedLevel"):Connect(refresh)
+
+local lastTargetArena = nil
+local lastTargetLevel = nil
+local refreshElapsed = 0
+RunService.Heartbeat:Connect(function(deltaTime)
+    refreshElapsed += deltaTime
+    if refreshElapsed < 0.25 then return end
+    refreshElapsed = 0
+
+    local targetArena = getTargetArena()
+    local targetLevel = targetArena and targetArena:GetAttribute("ConveyorSpeedLevel")
+    if targetArena ~= lastTargetArena or targetLevel ~= lastTargetLevel then
+        lastTargetArena = targetArena
+        lastTargetLevel = targetLevel
+        refresh()
+    end
+end)
 
 refresh()
 print("Coin Bounce HUD loaded for " .. player.Name)
