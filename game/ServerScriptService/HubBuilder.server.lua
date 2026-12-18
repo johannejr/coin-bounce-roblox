@@ -95,4 +95,15 @@ titleText.Font = Enum.Font.GothamBold
 titleText.TextScaled = true
 titleText.Parent = titleGui
 
+local arenaPortal = makePart("HubArenaPortal", Vector3.new(12, 1, 12),
+    Vector3.new(0, 0.5, 0), Color3.fromRGB(65, 145, 245), Enum.Material.Neon)
+local arenaPrompt = Instance.new("ProximityPrompt")
+arenaPrompt.Name = "HubArenaPrompt"
+arenaPrompt.ActionText = "Choose an Arena"
+arenaPrompt.ObjectText = "Arena Teleporter"
+arenaPrompt.HoldDuration = 0
+arenaPrompt.MaxActivationDistance = 14
+arenaPrompt.RequiresLineOfSight = false
+arenaPrompt.Parent = arenaPortal
+
 print("Central hub and free speed pads are ready.")
