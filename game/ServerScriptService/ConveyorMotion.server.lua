@@ -36,7 +36,6 @@ RunService.Heartbeat:Connect(function()
                         and isOnBelt(coin, belt) then
                         local velocity = coin.AssemblyLinearVelocity
                         coin.AssemblyLinearVelocity = Vector3.new(speed, velocity.Y, velocity.Z)
-                        break
                     end
                 end
             end
