@@ -40,6 +40,15 @@ local Config = {
         SecondLaneOffset = 4.65,
     },
 
+    Major3 = {
+        UnlockCost = 70000000,
+        FirstMinorCost = 80000000,
+        MinorCostMultiplier = 1.8,
+        MaximumMinorLevel = 5,
+        WidthPerMinor = 0.5,
+        LaneGap = 0.75,
+    },
+
     Conveyor = {
         Length = 28,
         Width = 3.9,
@@ -118,6 +127,15 @@ function Config.GetMajor2MinorCost(currentLevel)
         Config.Major2.FirstMinorCost
             * (Config.Major2.MinorCostMultiplier ^ level)
     )
+end
+
+-- Returns the cost of the next Major 3 capacity minor upgrade.
+function Config.GetMajor3MinorCost(currentLevel)
+    local level = math.clamp(math.floor(tonumber(currentLevel) or 0), 0,
+        Config.Major3.MaximumMinorLevel)
+    if level >= Config.Major3.MaximumMinorLevel then return nil end
+    return math.floor(Config.Major3.FirstMinorCost
+        * (Config.Major3.MinorCostMultiplier ^ level))
 end
 
 -- Returns the cost of the next Auto Dispensing speed upgrade.
