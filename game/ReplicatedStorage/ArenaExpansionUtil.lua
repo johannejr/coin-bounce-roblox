@@ -15,6 +15,7 @@ function Util.ScaleArena(arena, factor)
             local inCoins = descendant:FindFirstAncestor("Coins") ~= nil
             local isFixedSizeStation = descendant.Name:match("^CoinLevelUpgrader_") ~= nil
                 or descendant.Name == "CoinPurchasePad"
+                or descendant:GetAttribute("DoNotScaleSize") == true
             local relative = pivot:ToObjectSpace(descendant.CFrame)
             descendant.CFrame = pivot
                 * CFrame.new(relative.Position * factor)
