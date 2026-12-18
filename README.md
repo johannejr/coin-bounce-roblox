@@ -28,6 +28,8 @@ Coin Bounce is an early gameplay-systems prototype. Core systems and the first p
 - **Major 2: Second Conveyor Lane** — unlocks after all five Major 1 minor upgrades and costs ƀ5,500,000. Adds a parallel second belt with its own guide rails. Both lanes share the same speed. Five minor upgrades add 1 stud/s to both lanes; the first costs ƀ6,400,000 and later costs multiply by 1.8. Major 1 acceleration zones are also created over both lanes.
 - **Major 3: Capacity Increase** — unlocks after all five Major 2 minor upgrades and costs ƀ70,000,000. Five minor upgrades each widen both conveyor belts by 0.5 studs, from 3.9 to 6.4 studs per belt; the first costs ƀ80,000,000 and later costs multiply by 1.8. Guide rails, lane spacing, and acceleration-zone widths are adjusted with the belts. Ownership and minor level are saved.
 - **Arena Expansion** — a standalone `UpgradeBase` purchase costing ƀ50,000,000 initially, with each next purchase costing 1.5× more. Each purchase scales the arena, conveyors, chute, guide rails, acceleration zones, and payout pads by up to 15%, with a hard cap of 100× the original size at expansion level 33. The final purchase clamps exactly to 100×. Expansion levels are saved; coins and Coin Level Upgrader station dimensions remain unchanged. Arena spacing dynamically adjusts to prevent expanded arenas from overlapping.
+- **Maximum-size arena spacing** — each slot is reserved using the actual template bounding-box corners, expanded to the 100× maximum, plus a 100-stud safety gap. Twelve arenas fit around each ring; ring radius and later ring spacing are calculated from that reserved footprint, so growing arenas do not clip into neighbouring tycoons.
+- **Arena teleporters** — the central hub teleporter opens a live list of available player arenas. Each arena has a return-to-hub portal. Server-side checks validate destinations and apply a short cooldown.
 - **Central hub speed pads** — six free pads set the player's permanent WalkSpeed to 16, 24, 32, 48, 64, or 100 studs/s. Touching another pad replaces the previous selection; the selected speed is saved and restored after respawn/rejoining.
 - **Arena camera controls** — `F` toggles an orbit camera centred on the player's own arena and keeps the full arena framed; mouse drag rotates and the scroll wheel zooms out. `G` toggles independent freecam with WASD, vertical movement, right-mouse look, mobile movement buttons, and a 10–500 speed slider. `R` returns to the player camera.
 - **Major 4: Coin Level Upgrader** — unlocks after all five Major 3 minor upgrades and costs ƀ950,000,000. Coins passing the first upgrader have a 20% chance to gain one level. Minor 4.1 raises the chance to 25%, 4.2 raises the successful gain to +2 levels, 4.3 raises the chance to 30%, 4.4 raises the gain to +3 levels, and 4.5 adds a second upgrader stage. One 30% roll controls both stages, so a successful coin receives both +3 level gains. The stations work on both conveyor lanes; ownership and minor level are saved.
@@ -147,6 +149,7 @@ game/
     ArenaBuilder.server.lua
     HubBuilder.server.lua
     ArenaProvisioner.server.lua
+    ArenaTeleporters.server.lua
     ArenaExpansion.server.lua
     ChuteBuilder.server.lua
     CoinMerge.server.lua
@@ -174,6 +177,7 @@ game/
       Major4UpgradeHUD.client.lua
       ArenaExpansionHUD.client.lua
       ArenaCamera.client.lua
+      ArenaTeleporter.client.lua
 docs/
   GAMEPLAY.md
 ```
