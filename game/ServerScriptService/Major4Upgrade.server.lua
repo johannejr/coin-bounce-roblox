@@ -76,7 +76,7 @@ local function buildStations(arena, owner)
     if not folder then return false end
     local level = math.clamp(math.floor(tonumber(
         owner:GetAttribute("Major4MinorLevel")) or 0), 0, Config.Major4.MaximumMinorLevel)
-    local secondUnlocked = level >= 5
+    local secondUnlocked = level >= 5\n    local expansionScale = tonumber(arena:GetAttribute("ArenaExpansionScale")) or 1
 
     for _, beltName in ipairs({"Belt", "Belt_2"}) do
         local belt = folder:FindFirstChild(beltName)
@@ -101,7 +101,7 @@ local function buildStations(arena, owner)
                     station.Parent = folder
                 end
                 if station and shouldExist then
-                    local x = stage == 1 and 5.0 or 9.5
+                    local x = (stage == 1 and 5.0 or 9.5) * expansionScale
                     station.Size = Vector3.new(
                         Config.Major4.StationLength,
                         Config.Major4.StationHeight,
