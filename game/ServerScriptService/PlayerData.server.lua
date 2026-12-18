@@ -40,6 +40,19 @@ local function getPlayerValues(player)
     return money, rebirths
 end
 
+local function sanitizeWalkSpeed(value)
+    local speed = math.floor(tonumber(value) or 16)
+    local allowed = { [16] = true, [24] = true, [32] = true, [48] = true, [64] = true, [100] = true }
+    return allowed[speed] and speed or 16
+end
+
+local function applySelectedWalkSpeed(player, character)
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = sanitizeWalkSpeed(player:GetAttribute("SelectedWalkSpeed"))
+    end
+end
+
 local function loadPlayer(player)
     player:SetAttribute("DataLoaded", false)
 
@@ -141,8 +154,19 @@ local function loadPlayer(player)
 
     -- Auto Dispensing always starts OFF after joining; the permanent upgrades remain saved.
     player:SetAttribute("AutoDispensingEnabled", false)
+    player:SetAttribute("SelectedWalkSpeed", sanitizeWalkSpeed(
+        type(savedData) == "table" and savedData.SelectedWalkSpeed or 16
+    ))
     player:SetAttribute("RebirthBoost", Config.GetRebirthBoost(rebirths.Value))
     player:SetAttribute("DataLoaded", true)
+
+    player.CharacterAdded:Connect(function(character)
+        character:WaitForChild("Humanoid", 10)
+        applySelectedWalkSpeed(player, character)
+    end)
+    if player.Character then
+        applySelectedWalkSpeed(player, player.Character)
+    end
 
     print("Loaded data for " .. player.Name)
 end
@@ -201,6 +225,7 @@ local function savePlayer(player)
             0,
             Config.ArenaExpansion.MaximumLevel
         ),
+        SelectedWalkSpeed = sanitizeWalkSpeed(player:GetAttribute("SelectedWalkSpeed")),
     }
 
     local key = "Player_" .. player.UserId
